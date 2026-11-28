@@ -1,0 +1,34 @@
+# Approval-controlled production release. NOT EXECUTED (no GitHub remote). Create the `production` environment with required reviewers.
+name: release
+on:
+  push: { tags: ['v*.*.*'] }
+permissions: { contents: write }
+
+jobs:
+  verify-tag-on-main:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Tag must point at a commit already on main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+
+  production:
+    needs: verify-tag-on-main
+    runs-on: ubuntu-latest
+    environment: production                  # required reviewers gate this job
+    steps:
+      - uses: actions/checkout@v4
+      - name: 1. Backup before migrating
+        run: bash scripts/deploy.sh production "${{ github.ref_name }}" backup
+        env: { PROD_HOST: '${{ secrets.PROD_HOST }}', PROD_USER: '${{ secrets.PROD_USER }}', PROD_SSH_KEY: '${{ secrets.PROD_SSH_KEY }}' }
+      - name: 2. Migrate (separate step, backward-compatible migrations only)
+        run: bash scripts/deploy.sh production "${{ github.ref_name }}" migrate
+        env: { PROD_HOST: '${{ secrets.PROD_HOST }}', PROD_USER: '${{ secrets.PROD_USER }}', PROD_SSH_KEY: '${{ secrets.PROD_SSH_KEY }}' }
+      - name: 3. Roll out
+        run: bash scripts/deploy.sh production "${{ github.ref_name }}" rollout
+        env: { PROD_HOST: '${{ secrets.PROD_HOST }}', PROD_USER: '${{ secrets.PROD_USER }}', PROD_SSH_KEY: '${{ secrets.PROD_SSH_KEY }}' }
+      - name: 4. Post-deploy verification
+        run: bash scripts/smoke.sh "https://${{ vars.PROD_DOMAIN }}"
+      - uses: softprops/action-gh-release@v2
+        with: { generate_release_notes: true }

@@ -1,0 +1,15 @@
+# Ownership per domain module. Replace the placeholder handles with real GitHub users/teams when the repository is hosted.
+# Posting rules, migrations and authorization changes require review by the owning domain.
+*                                   @enterprisex/platform
+/database/migrations/               @enterprisex/platform @enterprisex/finance
+/apps/api/src/modules/finance/      @enterprisex/finance
+/apps/api/src/modules/procurement/  @enterprisex/procurement @enterprisex/finance
+/apps/api/src/modules/inventory/    @enterprisex/inventory @enterprisex/finance
+/apps/api/src/modules/sales/        @enterprisex/sales @enterprisex/finance
+/apps/api/src/modules/approvals/    @enterprisex/platform @enterprisex/finance
+/apps/api/src/auth/                 @enterprisex/platform
+/apps/api/src/workflows/            @enterprisex/platform @enterprisex/finance
+/apps/finance-service/              @enterprisex/finance
+/apps/web/                          @enterprisex/platform
+/.github/ /deploy/ /scripts/        @enterprisex/platform
+/docs/api/                          @enterprisex/platform

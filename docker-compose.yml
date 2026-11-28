@@ -1,0 +1,95 @@
+# EnterpriseX — Docker Compose (local / staging-like). NOT RUN in the authoring environment: Docker is not installed there.
+# Syntax was validated with a YAML parser only. Treat as "prepared", not "verified".
+#
+#   cp .env.example .env   # then replace every placeholder secret
+#   docker compose up -d --build
+#
+# Private networking: only `proxy` publishes ports. postgres, api, worker and finance-service live on the internal network.
+name: enterprisex
+
+x-env: &common-env
+  NODE_ENV: ${NODE_ENV:-production}
+  DATABASE_URL: postgres://${POSTGRES_USER:-erp_admin}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-enterprisex}
+  JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?set JWT_ACCESS_SECRET}
+  SERVICE_TOKEN: ${SERVICE_TOKEN:?set SERVICE_TOKEN}
+  WEBHOOK_SECRET: ${WEBHOOK_SECRET:?set WEBHOOK_SECRET}
+  FINANCE_SERVICE_URL: http://finance-service:8100
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-erp_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-enterprisex}
+    volumes: [pgdata:/var/lib/postgresql/data]          # persistent data
+    networks: [internal]                                  # no published port
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrate:                                                # controlled, separate migration step (runs once, before the app)
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    command: ["node", "--import", "tsx", "src/db/migrate.ts"]
+    environment: *common-env
+    depends_on: { postgres: { condition: service_healthy } }
+    networks: [internal]
+    restart: "no"
+
+  finance-service:
+    build: { context: ., dockerfile: apps/finance-service/Dockerfile }
+    restart: unless-stopped
+    environment:
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?set SERVICE_TOKEN}
+      ANALYTICS_DATABASE_URL: postgresql://${ANALYTICS_RO_USER:-erp_readonly}:${ANALYTICS_RO_PASSWORD:?set ANALYTICS_RO_PASSWORD}@postgres:5432/${POSTGRES_DB:-enterprisex}
+    depends_on: { postgres: { condition: service_healthy } }
+    networks: [internal]
+
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    restart: unless-stopped
+    environment: *common-env
+    volumes: [storage:/data/storage]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      finance-service: { condition: service_healthy }
+    networks: [internal]
+    stop_grace_period: 20s                                # lets in-flight postings commit or roll back (see server.ts)
+
+  worker:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    command: ["node", "--import", "tsx", "src/worker.ts"]
+    restart: unless-stopped
+    environment: *common-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    networks: [internal]
+    stop_grace_period: 30s
+
+  web:                                                    # Next.js UI (added with the frontend)
+    build: { context: ., dockerfile: apps/web/Dockerfile }
+    restart: unless-stopped
+    environment: { API_INTERNAL_URL: "http://api:4100" }
+    depends_on: { api: { condition: service_healthy } }
+    networks: [internal]
+    profiles: ["web"]
+
+  proxy:                                                  # TLS terminates here (Caddy obtains certificates automatically for a real domain)
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    environment: { SITE_ADDRESS: "${SITE_ADDRESS:-localhost}" }
+    depends_on: [api]
+    networks: [internal, edge]
+
+networks:
+  internal: { internal: true }                            # no outbound or inbound access from outside Docker
+  edge: {}
+
+volumes: { pgdata: {}, storage: {}, caddy_data: {} }

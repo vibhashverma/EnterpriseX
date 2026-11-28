@@ -83,12 +83,13 @@ export async function loadDemoActivity(pool: pg.Pool, s: Seed) {
 
 if (process.argv[1]?.endsWith('demo.ts')) {
   const dbName = process.argv[2] ?? 'enterprisex';
-  const admin = new pg.Client({ connectionString: 'postgres://erp_admin@127.0.0.1:5442/postgres' });
+  const adminUrl = process.env.DEMO_ADMIN_URL ?? 'postgres://erp_admin@127.0.0.1:5442/postgres';
+  const admin = new pg.Client({ connectionString: adminUrl });
   await admin.connect();
   if (process.argv.includes('--reset')) await admin.query(`DROP DATABASE IF EXISTS ${dbName} WITH (FORCE)`);
   if (!(await admin.query('SELECT 1 FROM pg_database WHERE datname=$1', [dbName])).rowCount) await admin.query(`CREATE DATABASE ${dbName}`);
   await admin.end();
-  const url = `postgres://erp_admin@127.0.0.1:5442/${dbName}`;
+  const url = adminUrl.replace(//postgres$/, `/${dbName}`);
   await migrate(url);
   const pool = createPool(url);
   const has = (await pool.query("SELECT count(*)::int n FROM platform.organizations")).rows[0].n;

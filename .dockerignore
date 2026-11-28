@@ -1,0 +1,13 @@
+.git
+.pgdata
+.env
+.storage
+node_modules
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+.next
+evidence
+reports
+videos
+docs

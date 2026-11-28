@@ -1,0 +1,161 @@
+# EnterpriseX CI. NOT EXECUTED: there is no GitHub remote in the authoring environment, so this workflow has never run.
+# It was validated as YAML only. Each command mirrors one that was run locally (see evidence/).
+name: ci
+on:
+  pull_request:
+  push: { branches: [main] }
+  workflow_dispatch:
+concurrency: { group: ci-${{ github.ref }}, cancel-in-progress: true }
+permissions: { contents: read }
+
+jobs:
+  changes:                                   # dependency-aware: only run what the diff touches (everything on main)
+    runs-on: ubuntu-latest
+    outputs:
+      api: ${{ steps.f.outputs.api }}
+      finance: ${{ steps.f.outputs.finance }}
+      db: ${{ steps.f.outputs.db }}
+      web: ${{ steps.f.outputs.web }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: f
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            api: ['apps/api/**', 'database/**', 'package*.json', 'docs/api/**']
+            finance: ['apps/finance-service/**']
+            db: ['database/**']
+            web: ['apps/web/**']
+
+  migrations:                                # migration discipline: ordered, append-only, applies to a fresh database
+    needs: changes
+    if: needs.changes.outputs.db == 'true' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_USER: erp_admin, POSTGRES_HOST_AUTH_METHOD: trust, POSTGRES_DB: enterprisex }
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U erp_admin" --health-interval 5s --health-retries 10
+    env: { DATABASE_URL: 'postgres://erp_admin@127.0.0.1:5432/enterprisex' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Block edits/deletes/renumbering of already-merged migrations
+        run: bash scripts/check-migrations.sh origin/${{ github.base_ref || 'main' }}
+      - name: Apply all migrations to a fresh database, twice (idempotent)
+        run: npm run migrate && npm run migrate
+
+  api:
+    needs: [changes, migrations]
+    if: always() && !cancelled() && (needs.changes.outputs.api == 'true' || github.ref == 'refs/heads/main') && needs.migrations.result != 'failure'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_USER: erp_admin, POSTGRES_HOST_AUTH_METHOD: trust }
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U erp_admin" --health-interval 5s --health-retries 10
+    env:
+      TEST_ADMIN_URL: postgres://erp_admin@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: pip install -r apps/finance-service/requirements.txt     # API integration tests start the real FastAPI service (contract tests)
+      - run: npm ci
+      - name: Type check
+        run: npm -w apps/api run typecheck
+      - name: Unit, API, integration, authorization, concurrency, failure-injection, docs-drift and contract tests
+        run: npm -w apps/api test -- --reporter=default --reporter=junit --outputFile=api-junit.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: api-test-results, path: apps/api/api-junit.xml }
+
+  finance-service:
+    needs: changes
+    if: needs.changes.outputs.finance == 'true' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_USER: erp_admin, POSTGRES_HOST_AUTH_METHOD: trust }
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U erp_admin" --health-interval 5s --health-retries 10
+    env:
+      DEMO_ADMIN_URL: postgres://erp_admin@127.0.0.1:5432/postgres
+      ANALYTICS_TEST_DSN: postgresql://erp_admin@127.0.0.1:5432/enterprisex_analytics
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13', cache: pip, cache-dependency-path: apps/finance-service/requirements.txt }
+      - run: npm ci
+      - run: pip install -r apps/finance-service/requirements.txt
+      - name: Build the synthetic demo database used by analytics integration tests
+        run: npm -w apps/api run demo -- enterprisex_analytics --reset
+      - name: pytest (engine, API, analytics, OpenAPI contract)
+        working-directory: apps/finance-service
+        run: python -m pytest -q --junitxml=pytest-junit.xml
+      - name: Benchmark (correctness + throughput)
+        working-directory: apps/finance-service
+        run: python bench.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: finance-test-results, path: apps/finance-service/pytest-junit.xml }
+
+  security:
+    runs-on: ubuntu-latest
+    permissions: { contents: read, security-events: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Dependency audit (Node, production deps)
+        run: npm audit --omit=dev --audit-level=high
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - name: Dependency audit (Python)
+        run: pip install pip-audit && pip-audit -r apps/finance-service/requirements.txt
+      - name: Secret scanning
+        uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+      - name: .env files must not be committed
+        run: test -z "$(git ls-files | grep -E '(^|/)\.env$')"
+
+  docker:
+    needs: [api, finance-service]
+    if: always() && !cancelled() && needs.api.result != 'failure' && needs.finance-service.result != 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build images
+        run: |
+          docker build -f apps/api/Dockerfile -t enterprisex-api:ci .
+          docker build -f apps/finance-service/Dockerfile -t enterprisex-finance:ci .
+      - name: Validate compose file
+        run: POSTGRES_PASSWORD=x JWT_ACCESS_SECRET=x SERVICE_TOKEN=x WEBHOOK_SECRET=x ANALYTICS_RO_PASSWORD=x docker compose config -q
+
+  deploy-staging:                            # post-deploy checks are part of the job: failing health check fails the deploy
+    needs: [api, finance-service, security, docker]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy over SSH (requires STAGING_HOST, STAGING_USER, STAGING_SSH_KEY secrets)
+        run: bash scripts/deploy.sh staging "${{ github.sha }}"
+        env:
+          STAGING_HOST: ${{ secrets.STAGING_HOST }}
+          STAGING_USER: ${{ secrets.STAGING_USER }}
+          STAGING_SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+      - name: Post-deploy smoke checks
+        run: bash scripts/smoke.sh "https://${{ vars.STAGING_DOMAIN }}"

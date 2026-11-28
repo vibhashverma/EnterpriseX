@@ -1,0 +1,21 @@
+# Reverse proxy + automatic HTTPS. SITE_ADDRESS is the real domain in staging/production.
+# Prepared, not deployed: no domain or cloud VM was available when this was written.
+{$SITE_ADDRESS:localhost} {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	# metrics and docs must not be reachable from the internet
+	@internal path /metrics /ready
+	respond @internal 404
+	handle /api/* {
+		reverse_proxy api:4100
+	}
+	handle {
+		reverse_proxy web:3100
+	}
+}
