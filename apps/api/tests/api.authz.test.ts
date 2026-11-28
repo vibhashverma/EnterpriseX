@@ -199,6 +199,20 @@ describe('purchase-to-pay over HTTP', () => {
   });
 });
 
+describe('warehouse-scoped users can read what their scope covers (regression: detail view must agree with list view)', () => {
+  it('warehouse operator sees the PO list AND detail for their warehouse, and nothing for other warehouses', async () => {
+    const mine = (await request(app).get('/api/v1/procurement/purchase-orders').set(as('wh'))).body.data;
+    expect(mine.length).toBeGreaterThan(0);
+    for (const po of mine) expect((await request(app).get(`/api/v1/procurement/purchase-orders/${po.id}`).set(as('wh'))).status).toBe(200);   // list and detail agree
+    await env.pool.query("INSERT INTO platform.users (org_id,email,full_name,password_hash) VALUES ($1,'wh-west@acme.test','West WH', (SELECT password_hash FROM platform.users WHERE email='warehouse@acme.test'))", [env.s.org]);
+    const u = (await env.pool.query("SELECT id FROM platform.users WHERE email='wh-west@acme.test'")).rows[0].id;
+    await env.pool.query("INSERT INTO platform.user_scopes (user_id,role_code,branch_id,warehouse_id) VALUES ($1,'warehouse_operator',$2,$3)", [u, env.s.west, env.s.whWest]);
+    const t = (await request(app).post('/api/v1/auth/login').send({ email: 'wh-west@acme.test', password: DEMO_PASSWORD })).body.accessToken;
+    expect((await request(app).get('/api/v1/procurement/purchase-orders').set('Authorization', `Bearer ${t}`)).body.data).toEqual([]);
+    expect((await request(app).get(`/api/v1/procurement/purchase-orders/${mine[0].id}`).set('Authorization', `Bearer ${t}`)).status).toBe(404);
+  });
+});
+
 describe('lookups', () => {
   it('requires authentication and returns org reference data without sensitive fields', async () => {
     expect((await request(app).get('/api/v1/lookups')).status).toBe(401);

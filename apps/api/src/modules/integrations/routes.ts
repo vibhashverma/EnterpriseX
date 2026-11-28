@@ -20,10 +20,10 @@ export function storageDir() { const d = resolve(process.env.STORAGE_DIR ?? '.st
 
 /** Resolve the branch/department of the entity a document hangs off, so access follows the parent document's scope. */
 async function parentScope(pool: Pool, orgId: string, entity: keyof typeof ENTITIES, id: string) {
-  const sql = entity === 'purchase_order' ? 'SELECT branch_id, department_id FROM procurement.purchase_orders WHERE id=$1 AND org_id=$2'
-    : entity === 'vendor_invoice' ? 'SELECT po.branch_id, po.department_id FROM procurement.vendor_invoices i JOIN procurement.purchase_orders po ON po.id=i.po_id WHERE i.id=$1 AND i.org_id=$2'
-    : 'SELECT po.branch_id, po.department_id FROM procurement.goods_receipts g JOIN procurement.purchase_orders po ON po.id=g.po_id WHERE g.id=$1 AND g.org_id=$2';
-  return (await pool.query(sql, [id, orgId])).rows[0] as { branch_id: string; department_id: string } | undefined;
+  const sql = entity === 'purchase_order' ? 'SELECT branch_id, department_id, warehouse_id FROM procurement.purchase_orders WHERE id=$1 AND org_id=$2'
+    : entity === 'vendor_invoice' ? 'SELECT po.branch_id, po.department_id, po.warehouse_id FROM procurement.vendor_invoices i JOIN procurement.purchase_orders po ON po.id=i.po_id WHERE i.id=$1 AND i.org_id=$2'
+    : 'SELECT po.branch_id, po.department_id, po.warehouse_id FROM procurement.goods_receipts g JOIN procurement.purchase_orders po ON po.id=g.po_id WHERE g.id=$1 AND g.org_id=$2';
+  return (await pool.query(sql, [id, orgId])).rows[0] as { branch_id: string; department_id: string; warehouse_id: string } | undefined;
 }
 
 /** Rows of a CSV import: header-driven, per-row validation, never aborts the batch for one bad row. */
@@ -52,7 +52,7 @@ export function integrationRoutes(pool: Pool, fin: FinanceClient, vendorApi: Ven
     if (buf.length === 0) throw new AppError(422, 'VALIDATION', 'File is empty');
     if (buf.length > MAX_BYTES) throw new AppError(413, 'TOO_LARGE', `File must not exceed ${MAX_BYTES} bytes`);
     const sc = await parentScope(pool, org(req), b.entity, b.entityId);
-    if (!sc || !can(req.principal, 'procurement:write', { branchId: sc.branch_id, departmentId: sc.department_id })) throw new AppError(404, 'NOT_FOUND', 'Parent document not found');
+    if (!sc || !can(req.principal, 'procurement:write', { branchId: sc.branch_id, departmentId: sc.department_id, warehouseId: sc.warehouse_id })) throw new AppError(404, 'NOT_FOUND', 'Parent document not found');
     const sha = createHash('sha256').update(buf).digest('hex');
     const out = await tx(pool, async (c) => {
       const dup = (await c.query('SELECT id FROM platform.documents WHERE entity=$1 AND entity_id=$2 AND sha256=$3', [b.entity, b.entityId, sha])).rows[0];
@@ -71,7 +71,7 @@ export function integrationRoutes(pool: Pool, fin: FinanceClient, vendorApi: Ven
     const id = parse(uuid, req.params.id);
     const d = (await pool.query('SELECT * FROM platform.documents WHERE id=$1 AND org_id=$2', [id, org(req)])).rows[0];
     const sc = d && await parentScope(pool, org(req), d.entity, d.entity_id);
-    if (!d || !sc || !can(req.principal, 'procurement:read', { branchId: sc.branch_id, departmentId: sc.department_id })) throw new AppError(404, 'NOT_FOUND', 'Document not found');
+    if (!d || !sc || !can(req.principal, 'procurement:read', { branchId: sc.branch_id, departmentId: sc.department_id, warehouseId: sc.warehouse_id })) throw new AppError(404, 'NOT_FOUND', 'Document not found');
     return d;
   };
   r.get('/documents/:id/download', wrap(async (req, res) => {
@@ -84,7 +84,7 @@ export function integrationRoutes(pool: Pool, fin: FinanceClient, vendorApi: Ven
   r.get('/documents', wrap(async (req, res) => {
     const q = parse(z.object({ entity: z.enum(['purchase_order', 'vendor_invoice', 'goods_receipt']), entityId: uuid }), req.query);
     const sc = await parentScope(pool, org(req), q.entity, q.entityId);
-    if (!sc || !can(req.principal, 'procurement:read', { branchId: sc.branch_id, departmentId: sc.department_id })) throw new AppError(404, 'NOT_FOUND', 'Parent document not found');
+    if (!sc || !can(req.principal, 'procurement:read', { branchId: sc.branch_id, departmentId: sc.department_id, warehouseId: sc.warehouse_id })) throw new AppError(404, 'NOT_FOUND', 'Parent document not found');
     res.json({ data: (await pool.query('SELECT id, filename, content_type, size_bytes, sha256, created_at FROM platform.documents WHERE entity=$1 AND entity_id=$2 ORDER BY created_at', [q.entity, q.entityId])).rows });
   }));
 
@@ -106,8 +106,8 @@ export function integrationRoutes(pool: Pool, fin: FinanceClient, vendorApi: Ven
   }));
   r.get('/purchase-orders/:id/acknowledgement', wrap(async (req, res) => {
     const id = parse(uuid, req.params.id);
-    const po = (await pool.query('SELECT branch_id, department_id FROM procurement.purchase_orders WHERE id=$1 AND org_id=$2', [id, org(req)])).rows[0];
-    if (!po || !can(req.principal, 'procurement:read', { branchId: po.branch_id, departmentId: po.department_id })) throw new AppError(404, 'NOT_FOUND', 'Purchase order not found');
+    const po = (await pool.query('SELECT branch_id, department_id, warehouse_id FROM procurement.purchase_orders WHERE id=$1 AND org_id=$2', [id, org(req)])).rows[0];
+    if (!po || !can(req.principal, 'procurement:read', { branchId: po.branch_id, departmentId: po.department_id, warehouseId: po.warehouse_id })) throw new AppError(404, 'NOT_FOUND', 'Purchase order not found');
     res.json({ mock: vendorApi.mocked, acknowledgement: (await pool.query('SELECT vendor_ref, status, updated_at FROM procurement.po_acknowledgements WHERE po_id=$1', [id])).rows[0] ?? null });
   }));
 

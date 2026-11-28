@@ -16,7 +16,7 @@ export const DEMO_PASSWORD = 'Demo#Pass123';   // synthetic demo credential only
 
 export const PERMISSIONS: Record<string, string[]> = {
   procurement_officer: ['procurement:read', 'procurement:write', 'inventory:read', 'reporting:read'],
-  warehouse_operator: ['inventory:read', 'inventory:write', 'procurement:read'],
+  warehouse_operator: ['inventory:read', 'inventory:write', 'procurement:read', 'sales:read'],   // sales:read: pick lists and shipments for their warehouse
   sales_user: ['sales:read', 'sales:write', 'inventory:read'],
   finance_officer: ['finance:read', 'finance:post', 'procurement:read', 'sales:read', 'inventory:read', 'reporting:read', 'procurement:pay'],
   department_manager: ['approvals:decide', 'procurement:read', 'reporting:read'],

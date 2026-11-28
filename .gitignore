@@ -10,3 +10,7 @@ __pycache__/
 coverage/
 .storage/
 backups/
+apps/web/e2e-results.json
+apps/web/test-results/
+apps/web/.next/
+apps/web/playwright-report/

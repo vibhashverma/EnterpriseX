@@ -109,6 +109,6 @@ describe('order-to-cash', () => {
     expect((await request(app).get('/api/v1/sales/invoices').set(as('proc'))).status).toBe(403);
     const rc = await request(app).get('/api/v1/sales/customer-receipts').set(as('fin'));
     expect(rc.status).toBe(200); expect(rc.body.data.length).toBeGreaterThan(0); expect(rc.body.data[0].amount).toBe('220.0000');
-    expect((await request(app).get('/api/v1/sales/customer-receipts').set(as('wh'))).status).toBe(403);
+    expect((await request(app).get('/api/v1/sales/customer-receipts').set(as('proc'))).status).toBe(403);
   });
 });

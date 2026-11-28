@@ -7,7 +7,7 @@ import { ApiError, errorMessage } from '@/lib/api';
 // permissions as the server grants them per demo role (see apps/api/src/db/seed.ts)
 const PERMS = {
   procurement: ['procurement:read', 'procurement:write', 'inventory:read', 'reporting:read'],
-  warehouse: ['inventory:read', 'inventory:write', 'procurement:read'],
+  warehouse: ['inventory:read', 'inventory:write', 'procurement:read', 'sales:read'],
   sales: ['sales:read', 'sales:write', 'inventory:read'],
   finance: ['finance:read', 'finance:post', 'procurement:read', 'sales:read', 'inventory:read', 'reporting:read', 'procurement:pay'],
   manager: ['approvals:decide', 'procurement:read', 'reporting:read'],
@@ -18,7 +18,7 @@ const labels = (p: string[]) => visibleNav(p).map((n) => n.label);
 describe('permission-aware navigation (Assessment 01)', () => {
   it('shows each role only the modules it may use', () => {
     expect(labels(PERMS.procurement)).toEqual(['Dashboard', 'Procurement', 'Inventory', 'Reports']);
-    expect(labels(PERMS.warehouse)).toEqual(['Dashboard', 'Procurement', 'Inventory']);
+    expect(labels(PERMS.warehouse)).toEqual(['Dashboard', 'Procurement', 'Inventory', 'Sales']);
     expect(labels(PERMS.sales)).toEqual(['Dashboard', 'Inventory', 'Sales']);
     expect(labels(PERMS.finance)).toEqual(['Dashboard', 'Procurement', 'Inventory', 'Sales', 'Finance', 'Reports']);
     expect(labels(PERMS.manager)).toEqual(['Dashboard', 'Procurement', 'Approvals', 'Reports']);

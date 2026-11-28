@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { qs, useApi } from '@/lib/hooks';
+import { qs, useApi, useLookups } from '@/lib/hooks';
 import { fmtMoney, monthStart, titleCase, today } from '@/lib/format';
 import { Card, DataTable, Field, KPI, QueryView, SelectInput, StatusBadge, TabPanel, Tabs, TextInput } from '@/components/ui';
 
@@ -14,6 +14,7 @@ const isPct = (k: string) => k.endsWith('_pct');
 
 function Analytics() {
   const [domain, setDomain] = useState<Domain>('finance'); const [from, setFrom] = useState(monthStart()); const [to, setTo] = useState(today());
+  const lk = useLookups(); const branchName = (id: string) => (id === 'unassigned' ? 'Unassigned (no branch)' : (lk.data?.branches.find((b) => b.id === id)?.code ?? id.slice(0, 8)));
   const q = useApi<{ totals: Record<string, string | number | null>; by_branch?: Record<string, string>[]; by_warehouse?: Record<string, string>[]; spend_by_vendor?: Record<string, string>[]; revenue_by_customer?: Record<string, string>[]; top_items?: Record<string, string>[] }>(['an', domain, from, to], `/finance/analytics/${domain}${qs({ from, to })}`);
   const tables: [string, Record<string, string>[] | undefined][] = q.data ? [['By branch', q.data.by_branch], ['By warehouse', q.data.by_warehouse], ['Spend by vendor', q.data.spend_by_vendor], ['Revenue by customer', q.data.revenue_by_customer], ['Top items by shipped value', q.data.top_items]] : [];
   return (
@@ -25,8 +26,8 @@ function Analytics() {
         <QueryView q={q}>{(d) => <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{Object.entries(d.totals).map(([k, v]) => <KPI key={k} label={titleCase(k)} value={v == null ? '—' : typeof v === 'number' ? v : isPct(k) ? `${fmtMoney(v)}%` : fmtMoney(v)} hint={DEF[k]} />)}</div>}</QueryView>
       </Card>
       {tables.filter(([, rows]) => rows && rows.length).map(([title, rows]) => {
-        const keys = Object.keys(rows![0]).filter((k) => !k.endsWith('_id'));
-        return <Card key={title} title={title}><DataTable caption={title} rows={rows!.map((r, i) => ({ ...r, id: String(i) }))} cols={keys.map((k) => ({ key: k, header: titleCase(k), numeric: /^-?\d+(\.\d+)?$/.test(String(rows![0][k] ?? '')) && k !== 'sku', render: (r: Record<string, string>) => (/^-?\d+\.\d{2,}$/.test(String(r[k])) ? fmtMoney(r[k]) : String(r[k] ?? '—')) }))} /></Card>;
+        const keys = Object.keys(rows![0]).filter((k) => !k.endsWith('_id') || k === 'branch_id');
+        return <Card key={title} title={title}><DataTable caption={title} rows={rows!.map((r, i) => ({ ...r, id: String(i) }))} cols={keys.map((k) => ({ key: k, header: k === 'branch_id' ? 'Branch' : titleCase(k).replace(/^Cogs$/, 'COGS'), numeric: /^-?\d+(\.\d+)?$/.test(String(rows![0][k] ?? '')) && k !== 'sku', render: (r: Record<string, string>) => (k === 'branch_id' ? branchName(r[k]) : /^-?\d+\.\d{2,}$/.test(String(r[k])) ? fmtMoney(r[k]) : String(r[k] ?? '—')) }))} /></Card>;
       })}
     </div>
   );

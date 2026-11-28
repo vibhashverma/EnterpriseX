@@ -58,7 +58,7 @@ export function procurementRoutes(pool: Pool) {
 
   r.get('/purchase-orders', wrap(async (req, res) => {
     const { limit, offset } = pageParams(req.query);
-    const sp = scopePredicate(req.principal, 'procurement:read', { branch: 'po.branch_id', dept: 'po.department_id' }, 3);
+    const sp = scopePredicate(req.principal, 'procurement:read', { branch: 'po.branch_id', dept: 'po.department_id', wh: 'po.warehouse_id' }, 3);
     const status = req.query.status ? String(req.query.status) : null;
     const rows = (await pool.query(
       `SELECT po.id, po.number, po.status, po.total::text, po.branch_id, po.department_id, po.warehouse_id, po.vendor_id, v.name AS vendor, po.created_at, count(*) OVER()::int AS total_count
@@ -72,7 +72,7 @@ export function procurementRoutes(pool: Pool) {
     const id = parse(uuid, req.params.id);
     const po = (await pool.query('SELECT * FROM procurement.purchase_orders WHERE id=$1 AND org_id=$2', [id, req.principal.orgId])).rows[0];
     // out-of-scope resources look identical to missing ones (no existence oracle)
-    if (!po || !can(req.principal, 'procurement:read', { branchId: po.branch_id, departmentId: po.department_id })) throw new AppError(404, 'NOT_FOUND', 'Purchase order not found');
+    if (!po || !can(req.principal, 'procurement:read', { branchId: po.branch_id, departmentId: po.department_id, warehouseId: po.warehouse_id })) throw new AppError(404, 'NOT_FOUND', 'Purchase order not found');
     const lines = (await pool.query('SELECT id, line_no, item_id, qty::text, unit_price::text, received_qty::text, invoiced_qty::text, tolerance_pct::text FROM procurement.po_lines WHERE po_id=$1 ORDER BY line_no', [id])).rows;
     res.json({ ...po, subtotal: po.subtotal, lines });
   }));
@@ -83,7 +83,7 @@ export function procurementRoutes(pool: Pool) {
   }));
 
   r.get('/approvals', wrap(async (req, res) => {
-    const sp = scopePredicate(req.principal, 'approvals:decide', { branch: 'po.branch_id', dept: 'po.department_id' }, 2);
+    const sp = scopePredicate(req.principal, 'approvals:decide', { branch: 'po.branch_id', dept: 'po.department_id', wh: 'po.warehouse_id' }, 2);
     const rows = (await pool.query(
       `SELECT a.id, a.doc_type, a.doc_id, a.amount::text, a.status, a.requested_by, po.number AS doc_number FROM platform.approval_requests a
          JOIN procurement.purchase_orders po ON po.id=a.doc_id WHERE a.org_id=$1 AND a.status='pending' AND ${sp.sql} ORDER BY a.created_at`, [req.principal.orgId, ...sp.params])).rows;
@@ -147,7 +147,7 @@ export function procurementRoutes(pool: Pool) {
   r.get('/vendor-invoices', wrap(async (req, res) => {
     needModule(req.principal, 'procurement:read');
     const { limit, offset } = pageParams(req.query);
-    const sp = scopePredicate(req.principal, 'procurement:read', { branch: 'po.branch_id', dept: 'po.department_id' }, 4);
+    const sp = scopePredicate(req.principal, 'procurement:read', { branch: 'po.branch_id', dept: 'po.department_id', wh: 'po.warehouse_id' }, 4);
     const rows = (await pool.query(
       `SELECT i.id, i.number, i.vendor_invoice_no, i.status, i.total::text, i.amount_paid::text, i.due_date, i.vendor_id, v.name AS vendor, po.number AS po_number, i.po_id, (SELECT detail FROM procurement.invoice_matches m WHERE m.invoice_id=i.id ORDER BY m.created_at DESC LIMIT 1) AS match FROM procurement.vendor_invoices i JOIN procurement.purchase_orders po ON po.id=i.po_id JOIN procurement.vendors v ON v.id=i.vendor_id
         WHERE i.org_id=$1 AND ${sp.sql} ORDER BY i.created_at DESC LIMIT $2 OFFSET $3`, [req.principal.orgId, limit, offset, ...sp.params])).rows;
@@ -157,7 +157,7 @@ export function procurementRoutes(pool: Pool) {
   r.get('/vendor-payments', wrap(async (req, res) => {
     needModule(req.principal, 'procurement:read');
     const { limit, offset } = pageParams(req.query);
-    const sp = scopePredicate(req.principal, 'procurement:read', { branch: 'po.branch_id', dept: 'po.department_id' }, 4);
+    const sp = scopePredicate(req.principal, 'procurement:read', { branch: 'po.branch_id', dept: 'po.department_id', wh: 'po.warehouse_id' }, 4);
     res.json({ data: (await pool.query(`SELECT p.id, p.number, p.status, p.amount::text, p.payment_date, v.name AS vendor FROM procurement.vendor_payments p JOIN procurement.vendors v ON v.id=p.vendor_id
       WHERE p.org_id=$1 AND EXISTS (SELECT 1 FROM procurement.vendor_payment_allocations a JOIN procurement.vendor_invoices i ON i.id=a.invoice_id JOIN procurement.purchase_orders po ON po.id=i.po_id WHERE a.payment_id=p.id AND ${sp.sql})
       ORDER BY p.created_at DESC LIMIT $2 OFFSET $3`, [req.principal.orgId, limit, offset, ...sp.params])).rows, page: { limit, offset } });
