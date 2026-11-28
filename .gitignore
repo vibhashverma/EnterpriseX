@@ -1,0 +1,10 @@
+node_modules/
+.pgdata/
+.env
+*.log
+dist/
+.next/
+__pycache__/
+.pytest_cache/
+.venv/
+coverage/

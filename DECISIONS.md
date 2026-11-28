@@ -1,0 +1,11 @@
+# DECISIONS
+- **D-01 Modular monolith, one PostgreSQL DB.** Posting a document, its stock movement and its journal must be one ACID transaction; microservices would force sagas for what a transaction gives for free. Sagas/outbox are used only for genuinely multi-transaction flows (P2P/O2C) and external effects.
+- **D-02 Raw SQL via `pg` (no ORM).** Triggers, deferred constraints, `SELECT … FOR UPDATE`, and NUMERIC-as-string handling are the core of this domain; an ORM hides them. Migrations: own small ordered runner with checksums (append-only; editing an applied file fails).
+- **D-03 Redis unavailable → Postgres-backed queue** (`jobs` table, `FOR UPDATE SKIP LOCKED`, retry/backoff, dead-letter). Handbook allows "BullMQ or a suitable ... mechanism" and says Redis "may be used", so this is a valid alternative; Redis caching/BullMQ is marked **Not executed**.
+- **D-04 Private Postgres on :5442**, because the system instance needs unknown credentials. Docker Compose will use a normal postgres container.
+- **D-05 Money/quantity:** NUMERIC(20,4) money and quantities, NUMERIC(20,6) unit cost; `pg` returns them as strings; Python uses Decimal; JSON uses decimal strings.
+- **D-06 Inventory valuation: moving weighted average**, computed under a row lock on `stock_balances`; every movement stores qty, unit_cost, value.
+- **D-07 Immutability:** posted journals, receipts, invoices, payments, stock movements protected by triggers; corrections only via reversing documents.
+- **D-08 Auth:** short-lived JWT access token + rotating refresh token in httpOnly cookie, stored hashed for revocation. Cookie Path must match the browser-visible path through the Next proxy.
+- **D-09 TypeScript** for the API (tsx dev, vitest + supertest tests).
+- **D-10 Health probes use 127.0.0.1**, not localhost.
