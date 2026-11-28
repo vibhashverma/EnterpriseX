@@ -4,6 +4,8 @@ import { authenticate, errorHandler, pageParams, requestId, wrap } from './middl
 import { require as need } from './auth/security';
 import { authRoutes } from './modules/auth/routes';
 import { procurementRoutes } from './modules/procurement/routes';
+import { salesRoutes } from './modules/sales/routes';
+import { scopePredicate } from './auth/security';
 
 export function createApp(pool: Pool) {
   const app = express();
@@ -23,6 +25,26 @@ export function createApp(pool: Pool) {
   const secured = express.Router();
   secured.use(authenticate(pool));
   secured.use('/procurement', procurementRoutes(pool));
+  secured.use('/sales', salesRoutes(pool));
+
+  secured.get('/inventory/stock-levels', wrap(async (req, res) => {
+    const sp = scopePredicate(req.principal, 'inventory:read', { branch: 'w.branch_id', wh: 'w.id' }, 2);
+    const rows = (await pool.query(
+      `SELECT i.sku, i.name, w.code AS warehouse, b.qty::text, b.value::text,
+              (b.qty - coalesce((SELECT sum(r.qty) FROM inventory.reservations r WHERE r.item_id=b.item_id AND r.warehouse_id=b.warehouse_id AND r.status='active'),0))::text AS available
+         FROM inventory.stock_balances b JOIN inventory.items i ON i.id=b.item_id JOIN platform.warehouses w ON w.id=b.warehouse_id
+        WHERE i.org_id=$1 AND ${sp.sql} ORDER BY i.sku, w.code`, [req.principal.orgId, ...sp.params])).rows;
+    res.json({ data: rows });
+  }));
+  secured.get('/inventory/stock-ledger', wrap(async (req, res) => {
+    const { limit, offset } = pageParams(req.query);
+    const sp = scopePredicate(req.principal, 'inventory:read', { branch: 'w.branch_id', wh: 'w.id' }, 4);
+    const rows = (await pool.query(
+      `SELECT m.id, m.created_at, i.sku, w.code AS warehouse, m.movement_type, m.qty::text, m.unit_cost::text, m.value::text, m.source_type, m.source_id
+         FROM inventory.stock_movements m JOIN inventory.items i ON i.id=m.item_id JOIN platform.warehouses w ON w.id=m.warehouse_id
+        WHERE m.org_id=$1 AND ${sp.sql} ORDER BY m.created_at DESC, m.id LIMIT $2 OFFSET $3`, [req.principal.orgId, limit, offset, ...sp.params])).rows;
+    res.json({ data: rows, page: { limit, offset } });
+  }));
 
   secured.get('/finance/trial-balance', wrap(async (req, res) => {
     need(req.principal, 'finance:read');

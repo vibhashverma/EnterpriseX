@@ -1,0 +1,17 @@
+ RUN  v2.1.9 C:/Users/hp/Desktop/EnterpriseX/apps/api
+ ✓ tests/ledger.db.test.ts (12 tests) 7056ms
+   ✓ migration runner > is idempotent and rejects modified applied migrations and gaps 529ms
+ ✓ tests/p2p.db.test.ts (13 tests) 10347ms
+   ✓ inventory valuation (moving weighted average) > issues at weighted average cost; negative stock refused; empties without residue 304ms
+   ✓ inventory valuation (moving weighted average) > parallel issues on one item never oversell 513ms
+ ✓ tests/sales.test.ts (6 tests) 10447ms
+   ✓ order-to-cash > reserve → ship (COGS at weighted average) → invoice → receipt keeps every ledger consistent 491ms
+   ✓ order-to-cash > overselling is refused, including two orders racing for the same stock 854ms
+   ✓ order-to-cash > partial shipments, over-ship/over-invoice limits, and cancel-after-ship are refused 439ms
+ ✓ tests/api.authz.test.ts (19 tests) 13002ms
+   ✓ authentication > wrong password gives a generic error and locks after 5 failures 1238ms
+   ✓ approvals: limits, self-approval, SoD, concurrency > self-approval and creator-approval are blocked server-side (and by a DB check) 411ms
+ Test Files  4 passed (4)
+      Tests  50 passed (50)
+   Start at  22:07:54
+   Duration  15.76s (transform 1.16s, setup 0ms, collect 4.36s, tests 40.85s, environment 2ms, prepare 1.71s)

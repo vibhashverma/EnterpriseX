@@ -3,6 +3,8 @@ import { migrate } from '../src/db/migrate';
 import { seedDemo } from '../src/db/seed';
 import { createPool } from '../src/db/pool';
 import { Ctx } from '../src/modules/finance/posting';
+import { tx } from '../src/db/pool';
+import { receiveGoods } from '../src/modules/procurement/service';
 
 const ADMIN = process.env.TEST_ADMIN_URL ?? 'postgres://erp_admin@127.0.0.1:5442/postgres';
 
@@ -32,7 +34,22 @@ export async function assertInvariants(pool: pg.Pool, org: string) {
   const ap = (await pool.query(`SELECT (SELECT coalesce(sum(total - amount_paid),0) FROM procurement.vendor_invoices WHERE status IN ('posted','partially_paid'))::text AS sub,
       (SELECT (-balance)::text FROM finance.account_balances WHERE org_id=$1 AND code='2000') AS gl`, [org])).rows[0];
   if (Number(ap.sub) !== Number(ap.gl)) out.push(`AP subledger ${ap.sub} != AP GL ${ap.gl}`);
+  const ar = (await pool.query(`SELECT (SELECT coalesce(sum(total - amount_paid),0) FROM sales.customer_invoices WHERE status IN ('posted','partially_paid'))::text AS sub,
+      (SELECT balance::text FROM finance.account_balances WHERE org_id=$1 AND code='1100') AS gl`, [org])).rows[0];
+  if (Number(ar.sub) !== Number(ar.gl)) out.push(`AR subledger ${ar.sub} != AR GL ${ar.gl}`);
+  const res = (await pool.query(`SELECT count(*)::int n FROM inventory.stock_balances b WHERE b.qty < (SELECT coalesce(sum(r.qty),0) FROM inventory.reservations r WHERE r.item_id=b.item_id AND r.warehouse_id=b.warehouse_id AND r.status='active')`)).rows[0].n;
+  if (res) out.push(`${res} item/warehouse pairs have more reserved than on hand`);
   const orphan = (await pool.query("SELECT count(*)::int n FROM platform.workflows WHERE state IN ('running','compensating') AND updated_at < now() - interval '1 hour'")).rows[0].n;
   if (orphan) out.push(`${orphan} stuck workflows`);
   return out;
+}
+
+/** Put stock on hand through the real P2P receipt path (so ledger, GL and stock all agree). */
+export async function stockUp(env: Awaited<ReturnType<typeof freshDb>>, qty: string, price: string, item = env.s.items.widget) {
+  const { s, pool } = env;
+  const n = (await pool.query("SELECT platform.next_number($1,'PO') n", [s.org])).rows[0].n;
+  const po = (await pool.query(`INSERT INTO procurement.purchase_orders (org_id,number,vendor_id,branch_id,department_id,warehouse_id,status,created_by)
+    VALUES ($1,$2,$3,$4,$5,$6,'approved',$7) RETURNING id`, [s.org, n, s.vendor, s.hq, s.opsHq, s.whHq, s.users.proc])).rows[0].id;
+  const line = (await pool.query('INSERT INTO procurement.po_lines (po_id,line_no,item_id,qty,unit_price) VALUES ($1,1,$2,$3,$4) RETURNING id', [po, item, qty, price])).rows[0].id;
+  return tx(pool, (c) => receiveGoods(c, env.ctx(s.users.wh), { poId: po, date: '2026-11-05', lines: [{ poLineId: line, qty }] }));
 }
