@@ -10,6 +10,7 @@ import { adminRoutes } from './modules/admin/routes';
 import { createFinanceClient, FinanceClient } from './integrations/financeClient';
 import { Exporter, p2pWorkflow } from './workflows/p2p';
 import { adjustmentRoutes } from './modules/inventory/adjustments';
+import { revaluationRoutes } from './modules/inventory/revaluation';
 import { integrationRoutes, vendorWebhookRoute } from './modules/integrations/routes';
 import { VendorApi, createMockVendorApi } from './modules/integrations/vendorApi';
 import { scopePredicate } from './auth/security';
@@ -52,6 +53,7 @@ export function createApp(pool: Pool, deps: AppDeps = {}) {
   secured.use('/procurement', procurementRoutes(pool));
   secured.use('/sales', salesRoutes(pool));
   secured.use('/inventory/adjustments', adjustmentRoutes(pool));
+  secured.use('/inventory/revaluations', revaluationRoutes(pool));
   secured.use('/integrations', integrationRoutes(pool, fin, deps.vendorApi ?? createMockVendorApi()));
 
   secured.get('/inventory/stock-levels', wrap(async (req, res) => {

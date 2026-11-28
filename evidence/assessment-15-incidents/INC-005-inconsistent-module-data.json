@@ -1,0 +1,40 @@
+{
+  "injected": "manual UPDATE po_lines.received_qty +5 (no receipt)",
+  "detected": [
+    {
+      "id": "I7",
+      "name": "GRNI account equals goods received but not yet invoiced (at PO price)",
+      "ok": false,
+      "count": 1,
+      "sample": [
+        {
+          "received_not_invoiced": "1650.0000000000",
+          "gl": "1600.0000"
+        }
+      ]
+    },
+    {
+      "id": "I9",
+      "name": "PO line received/invoiced quantities equal their source documents",
+      "ok": false,
+      "count": 1,
+      "sample": [
+        {
+          "number": "PO-000003",
+          "line_no": 1,
+          "received_qty": "65.0000",
+          "receipts": "60.0000",
+          "invoiced_qty": "0.0000",
+          "invoices": "0"
+        }
+      ]
+    }
+  ],
+  "diagnosis": {
+    "po_says": "65.0000",
+    "receipts_say": "60.0000"
+  },
+  "repair": "recompute derived quantities from documents (verified by the DB at commit) + audit record",
+  "after": "all 12 integrity checks pass",
+  "prevention": "deferred constraint trigger po_line_consistency (migration 010) refuses disagreeing quantities at COMMIT"
+}

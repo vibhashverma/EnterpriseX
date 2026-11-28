@@ -1,10 +1,10 @@
 Playwright end-to-end results (real browser, real stack)
-passed    22.8s  login: invalid input, wrong password, then success with role-specific navigation
-passed     2.2s  session survives a page reload (refresh cookie path works through the Next.js proxy) and sign-out ends it
-passed    16.8s  purchase-to-pay through the UI: PO → approval → receipt → invoice → duplicate rejected → payment → books balance
-passed     7.2s  approval limit: manager is refused above 10,000 and the director approves
-passed     9.2s  order-to-cash through the UI: order → reserve → ship (warehouse) → invoice (finance) → receipt
+passed    23.2s  login: invalid input, wrong password, then success with role-specific navigation
+passed     1.8s  session survives a page reload (refresh cookie path works through the Next.js proxy) and sign-out ends it
+passed    16.1s  purchase-to-pay through the UI: PO → approval → receipt → invoice → duplicate rejected → payment → books balance
+passed     6.6s  approval limit: manager is refused above 10,000 and the director approves
+passed     9.6s  order-to-cash through the UI: order → reserve → ship (warehouse) → invoice (finance) → receipt
 passed     3.6s  closing a period blocks posting into it, with an itemised message; reopening is audited
-passed     5.5s  reports and analytics respect scope; statements are deterministic
-passed     3.5s  administration: workflow monitor, audit trail with the approvals made above, integrations are labelled mock
+passed     4.9s  reports and analytics respect scope; statements are deterministic
+passed     3.2s  administration: workflow monitor, audit trail with the approvals made above, integrations are labelled mock
 passed     6.9s  accessibility and responsiveness: skip link, keyboard-only tabs, labelled forms, mobile menu

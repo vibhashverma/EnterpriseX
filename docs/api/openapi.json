@@ -148,6 +148,74 @@
         "x-permission": "admin:manage"
       }
     },
+    "/api/v1/admin/integrity": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Cross-module integrity checks: ledger balance, stock vs GL, AP/AR subledgers, GRNI, duplicate invoices, document quantities, journals per document, stuck workflows",
+        "description": "**Permission:** `admin:manage` (scope rules apply: branch / department / warehouse).\n\nRead-only. Any failing check is critical.",
+        "operationId": "getApiV1AdminIntegrity",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "healthy": true,
+                  "failing": 0,
+                  "checks": [
+                    {
+                      "id": "I1",
+                      "name": "Every posted journal entry balances",
+                      "ok": true,
+                      "count": 0,
+                      "sample": []
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated / invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing permission, out of scope, approval limit, segregation of duties",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error (no internals exposed)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "admin:manage"
+      }
+    },
     "/api/v1/admin/jobs/{id}/retry": {
       "post": {
         "tags": [
@@ -3637,6 +3705,96 @@
         },
         "x-state-transition": "∅ → pending",
         "x-permission": "inventory:write"
+      }
+    },
+    "/api/v1/inventory/revaluations": {
+      "post": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Value-only stock revaluation (corrects a wrong cost without moving quantity)",
+        "description": "**Permission:** `finance:post` (scope rules apply: branch / department / warehouse).\n\n**Posting effects:** Revaluation stock movement. Negative: Dr counter account (COGS or Inventory adjustments) / Cr Inventory. Positive: Dr Inventory / Cr counter account.\n\nRefused when there is no stock on hand or the stock value would become negative.",
+        "operationId": "postApiV1InventoryRevaluations",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "itemId": "…",
+                "warehouseId": "…",
+                "value": "-30.0000",
+                "counter": "cogs",
+                "reason": "Issue was costed at last receipt price, not weighted average",
+                "date": "2026-11-10"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Unauthenticated / invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing permission, out of scope, approval limit, segregation of duties",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State conflict, duplicate, or business rule violated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed (details in error.details)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error (no internals exposed)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-posting-effects": "Revaluation stock movement. Negative: Dr counter account (COGS or Inventory adjustments) / Cr Inventory. Positive: Dr Inventory / Cr counter account.",
+        "x-permission": "finance:post"
       }
     },
     "/api/v1/inventory/stock-ledger": {

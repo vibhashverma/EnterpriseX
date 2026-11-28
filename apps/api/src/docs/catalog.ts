@@ -63,6 +63,7 @@ export const CATALOG: Record<string, Doc> = {
   // ---- inventory ----
   'GET /api/v1/inventory/stock-levels': { tag: 'Inventory', summary: 'On hand, value and available (on hand − reservations) per item/warehouse in scope', perm: 'inventory:read' },
   'GET /api/v1/inventory/stock-ledger': { tag: 'Inventory', summary: 'Append-only stock movements with valuation', perm: 'inventory:read', list: true },
+  'POST /api/v1/inventory/revaluations': { tag: 'Inventory', summary: 'Value-only stock revaluation (corrects a wrong cost without moving quantity)', perm: 'finance:post', status: 201, request: { itemId: '…', warehouseId: '…', value: '-30.0000', counter: 'cogs', reason: 'Issue was costed at last receipt price, not weighted average', date: DATE }, posting: 'Revaluation stock movement. Negative: Dr counter account (COGS or Inventory adjustments) / Cr Inventory. Positive: Dr Inventory / Cr counter account.', errors: [409], notes: 'Refused when there is no stock on hand or the stock value would become negative.' },
   'GET /api/v1/inventory/adjustments': { tag: 'Inventory', summary: 'List stock adjustments', perm: 'inventory:read', list: true },
   'POST /api/v1/inventory/adjustments': { tag: 'Inventory', summary: 'Request a stock adjustment (moves nothing until approved)', perm: 'inventory:write', status: 201, request: { itemId: '…', warehouseId: '…', qty: '-3', unitCost: '0', reason: 'cycle count difference' }, transition: '∅ → pending' },
   'POST /api/v1/inventory/adjustments/:id/approve': { tag: 'Inventory', summary: 'Approve and post (different person from the requester)', perm: 'finance:post', request: { date: DATE }, transition: 'pending → posted', posting: 'Stock movement (adjustment). Loss: Dr Inventory adjustments / Cr Inventory. Gain: Dr Inventory / Cr Inventory adjustments.', errors: [404, 409], notes: 'Self-approval → 403. Insufficient stock → 409 and the adjustment stays pending.' },
@@ -103,6 +104,7 @@ export const CATALOG: Record<string, Doc> = {
 
   // ---- admin ----
   'GET /api/v1/admin/overview': { tag: 'Admin', summary: 'Counts: stuck workflows, dead jobs, outbox backlog, match exceptions', perm: 'admin:manage' },
+  'GET /api/v1/admin/integrity': { tag: 'Admin', summary: 'Cross-module integrity checks: ledger balance, stock vs GL, AP/AR subledgers, GRNI, duplicate invoices, document quantities, journals per document, stuck workflows', perm: 'admin:manage', response: { healthy: true, failing: 0, checks: [{ id: 'I1', name: 'Every posted journal entry balances', ok: true, count: 0, sample: [] }] }, notes: 'Read-only. Any failing check is critical.' },
   'GET /api/v1/admin/users': { tag: 'Admin', summary: 'Users with role scopes and approval limits (no password data)', perm: 'admin:manage' },
   'POST /api/v1/admin/users/:id/active': { tag: 'Admin', summary: 'Activate/deactivate a user (revokes refresh tokens; cannot target yourself)', perm: 'admin:manage', request: { active: false }, errors: [404, 409] },
   'GET /api/v1/admin/workflows': { tag: 'Admin', summary: 'Workflow monitor (saga state)', perm: 'admin:manage', list: true, query: { state: 'running|completed|compensating|compensated|stuck' } },

@@ -1,0 +1,49 @@
+{
+  "injected": "process killed between receipt (committed) and invoice step",
+  "detected": [
+    {
+      "id": "I11",
+      "name": "No workflow is stuck or has been running/compensating for more than 5 minutes",
+      "ok": false,
+      "count": 1,
+      "sample": [
+        {
+          "id": "cdb49630-0266-44c8-812e-9da015ce8d08",
+          "type": "purchase_to_pay",
+          "state": "running",
+          "step": "receive",
+          "last_error": null
+        }
+      ]
+    }
+  ],
+  "diagnosis": {
+    "workflow": "running",
+    "steps": [
+      "receive:done"
+    ],
+    "documents": {
+      "receipts": 1,
+      "invoices": 0,
+      "payments": 0
+    },
+    "outbox": [
+      "purchase_to_pay.step_completed"
+    ]
+  },
+  "repair": "worker watchdog resumeStale (idempotent steps)",
+  "after": {
+    "workflow": "completed",
+    "documents": {
+      "receipts": 1,
+      "invoices": 1,
+      "payments": 1
+    },
+    "checks": "all pass"
+  },
+  "prevention": [
+    "saga state persisted per step",
+    "watchdog runs every worker tick",
+    "I11 + /admin/integrity + /metrics make stuck work visible"
+  ]
+}

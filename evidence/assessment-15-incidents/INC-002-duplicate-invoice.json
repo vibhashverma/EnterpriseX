@@ -1,0 +1,45 @@
+{
+  "reproduced": "two clients, two POs, \"VINV-9001\" and \"vinv 9001\" committed concurrently on the pre-fix schema",
+  "detected": [
+    {
+      "id": "I8",
+      "name": "No duplicate vendor invoice per vendor (normalised number)",
+      "ok": false,
+      "count": 1,
+      "sample": [
+        {
+          "vendor_id": "a37446fd-716e-45f7-8901-51a953b98a05",
+          "normalised": "VINV9001",
+          "copies": 2,
+          "invoices": [
+            "VI-000002",
+            "VI-000003"
+          ]
+        }
+      ]
+    }
+  ],
+  "note": "I5 (AP subledger vs GL) passed: both invoices were posted consistently, so only the duplicate check sees the error",
+  "diagnosis": [
+    {
+      "number": "VI-000002",
+      "vendor_invoice_no": "VINV-9001",
+      "po_id": "44c400d6-de8c-4ff4-8382-46fd0a6c4358",
+      "total": "100.0000",
+      "created_at": "2026-11-28T18:52:49.136Z"
+    },
+    {
+      "number": "VI-000003",
+      "vendor_invoice_no": "vinv 9001",
+      "po_id": "25666ab1-b609-4637-89bf-100215df51cb",
+      "total": "100.0000",
+      "created_at": "2026-11-28T18:52:49.137Z"
+    }
+  ],
+  "apOverstatedBy": 100,
+  "repair": "reverseVendorInvoice (compensating journal, nothing deleted)",
+  "prevention": "normalised unique key (migration 010) - race now fails with unique_violation",
+  "afterFix": {
+    "secondCopyError": "23505"
+  }
+}

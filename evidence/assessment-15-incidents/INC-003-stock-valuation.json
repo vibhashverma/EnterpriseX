@@ -1,0 +1,41 @@
+{
+  "injected": "issue of 5 valued at last receipt cost 20 instead of weighted average 15 (silent: stock = ledger = GL)",
+  "detected": [
+    {
+      "id": "I12",
+      "name": "Every stock issue is valued at the weighted-average cost in force at that moment",
+      "ok": false,
+      "count": 1,
+      "sample": [
+        {
+          "item_id": "0168708c-e944-4610-9a5e-0b4f62e10bdb",
+          "warehouse_id": "a3343b94-b929-4f19-9cba-3aabff08ca6d",
+          "movement_type": "shipment",
+          "source_type": "shipment",
+          "qty": "-5.0000",
+          "recorded_value": "-100.0000",
+          "expected_value": "-75.0000"
+        }
+      ]
+    }
+  ],
+  "diagnosis": {
+    "weightedAverageBeforeIssue": 15,
+    "recorded": -100,
+    "expected": -75
+  },
+  "repair": "revaluation +25.0000 (Dr Inventory / Cr COGS) linked via corrects_id",
+  "after": {
+    "stock": {
+      "q": "15.0000",
+      "v": "225.0000"
+    },
+    "cogs": "75.0000",
+    "checks": "all pass"
+  },
+  "prevention": [
+    "valuation computed by trigger; caller values ignored (probe stored -75.0000 not -999)",
+    "I12 replays the ledger and flags any issue not at weighted average",
+    "revaluation refused with no stock or negative value"
+  ]
+}

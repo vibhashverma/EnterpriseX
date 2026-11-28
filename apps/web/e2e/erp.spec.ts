@@ -152,7 +152,10 @@ test('reports and analytics respect scope; statements are deterministic', async 
 
 test('administration: workflow monitor, audit trail with the approvals made above, integrations are labelled mock', async ({ browser }) => {
   const admin = await as(browser, 'admin@acme.test'); await admin.page.goto('/admin');
-  await expect(admin.page.getByRole('group', { name: 'Stuck workflows' })).toBeVisible(); await shot(admin.page, '19-admin-overview');
+  await expect(admin.page.getByRole('group', { name: 'Stuck workflows' })).toBeVisible();
+  await expect(admin.page.getByRole('row', { name: /^I1 .*Every posted journal entry balances/ })).toContainText('Posted');            // integrity checks are green after all flows above
+  await expect(admin.page.getByRole('row', { name: /^I12 / })).toContainText('Posted'); await expect(admin.page.getByText('Failed')).toHaveCount(0);
+  await shot(admin.page, '19-admin-overview');
   await admin.page.getByRole('tab', { name: 'Workflow monitor' }).click(); await expect(admin.page.getByRole('heading', { name: /Workflow monitor/ })).toBeVisible(); await shot(admin.page, '20-workflow-monitor');
   await admin.page.getByRole('tab', { name: 'Audit trail' }).click(); await admin.page.getByLabel('Action').fill('approval.approved');
   await expect(admin.page.getByRole('row', { name: /approval\.approved/ }).first()).toBeVisible(); await expect(admin.page.getByRole('row', { name: /approval\.approved/ }).first()).toContainText('director@acme.test'); await shot(admin.page, '21-audit-trail');

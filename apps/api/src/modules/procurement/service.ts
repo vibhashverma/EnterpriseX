@@ -80,7 +80,8 @@ export async function recordVendorInvoice(c: Db, ctx: Ctx, i: { poId: string; ve
   if (!i.lines.length) throw new AppError(422, 'VALIDATION', 'At least one line is required');
   const po = await lockPo(c, ctx, i.poId);
   const vendor = (await c.query('SELECT payment_terms_days FROM procurement.vendors WHERE id=$1', [po.vendor_id])).rows[0];
-  const dup = await c.query('SELECT 1 FROM procurement.vendor_invoices WHERE vendor_id=$1 AND vendor_invoice_no=$2', [po.vendor_id, i.vendorInvoiceNo.trim()]);
+  // normalised comparison (case, spaces and punctuation ignored): 'INV-001', 'inv 001' and 'INV001' are the same invoice
+  const dup = await c.query("SELECT 1 FROM procurement.vendor_invoices WHERE vendor_id=$1 AND vendor_invoice_key = upper(regexp_replace($2, '[^A-Za-z0-9]', '', 'g'))", [po.vendor_id, i.vendorInvoiceNo]);
   if (dup.rowCount) throw new AppError(409, 'DUPLICATE_INVOICE', 'This vendor invoice number has already been recorded');
 
   const exceptions: string[] = []; let goods = '0', tax = '0', grni = '0';

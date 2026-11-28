@@ -7,6 +7,7 @@ import { needModule } from '../../auth/security';
 import { resume } from '../../workflows/engine';
 import { retryDeadJob } from '../../outbox/queue';
 import type { WorkflowDef } from '../../workflows/engine';
+import { runIntegrityChecks } from '../../ops/integrity';
 
 export function adminRoutes(pool: Pool, defs: Record<string, WorkflowDef>) {
   const r = Router();
@@ -22,6 +23,12 @@ export function adminRoutes(pool: Pool, defs: Record<string, WorkflowDef>) {
       (SELECT count(*)::int FROM platform.users WHERE org_id=$1 AND active) active_users,
       (SELECT count(*)::int FROM procurement.vendor_invoices WHERE org_id=$1 AND status='match_exception') match_exceptions`, [req.principal.orgId])).rows[0];
     res.json(o);
+  }));
+
+  // Read-only cross-module invariants (ledger, stock, subledgers, GRNI, duplicates, derived quantities, orphans). Any failure is CRITICAL.
+  r.get('/integrity', wrap(async (req, res) => {
+    const checks = await runIntegrityChecks(pool, req.principal.orgId);
+    res.json({ healthy: checks.every((c) => c.ok), failing: checks.filter((c) => !c.ok).length, checks });
   }));
 
   r.get('/users', wrap(async (req, res) => {

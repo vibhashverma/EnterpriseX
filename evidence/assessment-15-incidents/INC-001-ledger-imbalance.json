@@ -1,0 +1,62 @@
+{
+  "injected": "stray debit 37.50 added to posted journal JE-000001",
+  "detected": [
+    {
+      "id": "I1",
+      "name": "Every posted journal entry balances (debits = credits)",
+      "ok": false,
+      "count": 1,
+      "sample": [
+        {
+          "number": "JE-000001",
+          "debit": "1037.5000",
+          "credit": "1000.0000"
+        }
+      ]
+    },
+    {
+      "id": "I2",
+      "name": "Trial balance balances",
+      "ok": false,
+      "count": 1,
+      "sample": [
+        {
+          "debit": "2117.5000",
+          "credit": "2080.0000"
+        }
+      ]
+    }
+  ],
+  "diagnosis": {
+    "entryLines": [
+      {
+        "id": "1",
+        "line_no": 1,
+        "account_id": "b612e851-c75d-4299-aeff-f850f95fe90e",
+        "debit": "1000.0000",
+        "credit": "0.0000"
+      },
+      {
+        "id": "2",
+        "line_no": 2,
+        "account_id": "ad0b7905-a984-4d34-9cde-13b27869b49f",
+        "debit": "0.0000",
+        "credit": "1000.0000"
+      },
+      {
+        "id": "15",
+        "line_no": 3,
+        "account_id": "cc30f81f-4e0e-4534-b3b2-6fd5179f6d7c",
+        "debit": "37.5000",
+        "credit": "0.0000"
+      }
+    ],
+    "serviceAuditActions": []
+  },
+  "repair": "audited removal of stray line",
+  "after": "all 12 integrity checks pass",
+  "prevention": [
+    "journal_line_guard rejects any line change on a posted entry",
+    "posting an unbalanced entry is refused by the database"
+  ]
+}

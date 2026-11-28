@@ -100,6 +100,32 @@
           }
         },
         {
+          "name": "GET /admin/integrity — Cross-module integrity checks: ledger balance, stock vs GL, AP/AR subledgers, GRNI, duplicate inv",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/integrity",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "integrity"
+              ],
+              "query": []
+            },
+            "description": "Permission: admin:manage\nRead-only. Any failing check is critical."
+          }
+        },
+        {
           "name": "POST /admin/jobs/:id/retry — Re-queue a dead job",
           "request": {
             "method": "POST",
@@ -1587,6 +1613,41 @@
               }
             },
             "description": "Permission: inventory:write\nTransition: ∅ → pending"
+          }
+        },
+        {
+          "name": "POST /inventory/revaluations — Value-only stock revaluation (corrects a wrong cost without moving quantity)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventory/revaluations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventory",
+                "revaluations"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemId\": \"…\",\n  \"warehouseId\": \"…\",\n  \"value\": \"-30.0000\",\n  \"counter\": \"cogs\",\n  \"reason\": \"Issue was costed at last receipt price, not weighted average\",\n  \"date\": \"2026-11-10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Permission: finance:post\nPosting: Revaluation stock movement. Negative: Dr counter account (COGS or Inventory adjustments) / Cr Inventory. Positive: Dr Inventory / Cr counter account.\nRefused when there is no stock on hand or the stock value would become negative."
           }
         },
         {
