@@ -11,7 +11,10 @@ const ADMIN = process.env.TEST_ADMIN_URL ?? 'postgres://erp_admin@127.0.0.1:5442
 /** Fresh migrated + seeded database per test file. */
 export async function freshDb(name: string) {
   const a = new pg.Client({ connectionString: ADMIN }); await a.connect();
-  await a.query(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`); await a.query(`CREATE DATABASE ${name}`); await a.end();
+  // CREATE DATABASE copies template1 and fails if another session is using it: serialise creation across parallel test files.
+  await a.query('SELECT pg_advisory_lock(424242)');
+  try { await a.query(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`); await a.query(`CREATE DATABASE ${name}`); }
+  finally { await a.query('SELECT pg_advisory_unlock(424242)'); await a.end(); }
   const url = ADMIN.replace(/\/postgres$/, `/${name}`);
   await migrate(url);
   const pool = createPool(url);
