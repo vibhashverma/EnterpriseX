@@ -2,7 +2,7 @@
 Updated: 2026-11-28
 
 ## Current phase
-Phase 2 in progress: migrations 001–002 (platform, finance ledger) done and tested. Next: 003–007.
+Phase 3 in progress. DB schema (001-006) done. Procurement P2P + auth + approvals + RBAC/scope done and tested (44 tests). Remaining: sales/O2C, saga engine + outbox worker, FastAPI, frontend, integrations, docker/CI files, docs/evidence/video/PDF.
 
 ## Environment (verified 2026-11-28)
 | Component | State |
@@ -20,6 +20,8 @@ Phase 2 in progress: migrations 001–002 (platform, finance ledger) done and te
 ## Completed
 - Phase 0 planning docs (ARCHITECTURE, DECISIONS, TODO)
 - Migration runner (ordered, checksummed, gap-checked) + 001 platform + 002 finance; 12 DB invariant tests pass (evidence/assessment-03-database)
+
+- Auth (JWT + rotating refresh, lockout, revocation), RBAC + branch/dept/warehouse scopes, approval limits, no-self-approval, SoD, concurrent-approval safety; P2P services with idempotency, 3-way match, compensation (evidence/assessment-04-authorization, evidence/capstone)
 
 ## Known issues / blockers
 - No Docker, Redis, gh, cloud credentials → assessments 09, 11 (run), 14 only partially verifiable.
