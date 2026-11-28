@@ -14,6 +14,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, PlainTextResponse
 from pydantic import BaseModel, BeforeValidator, Field
 
+from app import analytics
 from engine import exports, journal, reconcile, reports, tax
 from engine.money import MoneyError
 
@@ -262,3 +263,32 @@ def export_journal(req: ExportReq):
 def import_bank(req: BankCsv):
     res = exports.parse_bank_csv(req.text)
     return {"accepted": len(res["rows"]), "rejected": len(res["errors"]), **res}
+
+
+# ---- analytics (read-only, branch-scoped) -----------------------------------------------------
+UUID = r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+
+
+class AnalyticsReq(BaseModel):
+    org_id: Annotated[str, Field(pattern=UUID)]
+    branch_ids: list[Annotated[str, Field(pattern=UUID)]] | None = Field(default=None, max_length=500)  # None = org-wide; [] = sees nothing
+    date_from: ISODate
+    date_to: ISODate
+
+
+@app.get("/v1/analytics/definitions", dependencies=[Depends(service_auth)])
+def metric_definitions():
+    return analytics.DEFINITIONS
+
+
+@app.post("/v1/analytics/{domain}", dependencies=[Depends(service_auth)])
+def run_analytics(domain: Literal["finance", "inventory", "procurement", "sales"], req: AnalyticsReq):
+    from datetime import date as _d
+    if _d.fromisoformat(req.date_from) > _d.fromisoformat(req.date_to):
+        raise HTTPException(422, "date_from must not be after date_to")
+    if (_d.fromisoformat(req.date_to) - _d.fromisoformat(req.date_from)).days > 800:
+        raise HTTPException(422, "period must not exceed 800 days")
+    try:
+        return analytics.run(domain, req.org_id, req.branch_ids, req.date_from, req.date_to)
+    except analytics.psycopg2.OperationalError:
+        raise HTTPException(503, "analytics database unavailable")

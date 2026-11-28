@@ -1,0 +1,571 @@
+
+=== [finance] SELECT coalesce(l.branch_id::text,'unassigned') AS branch_id, sum(CASE WHEN a.type='revenue' THEN l.credit - l...
+    Execution Time: 0.892 ms | scans: Bitmap Heap Scan, Index Scan
+    GroupAggregate (actual time=0.686..0.702 rows=3.00 loops=1)
+      Group Key: (COALESCE((l.branch_id)::text, 'unassigned'::text))
+      Buffers: shared hit=62
+      ->  Sort (actual time=0.646..0.651 rows=40.00 loops=1)
+            Sort Key: (COALESCE((l.branch_id)::text, 'unassigned'::text))
+            Sort Method: quicksort  Memory: 27kB
+            Buffers: shared hit=62
+            ->  Nested Loop (actual time=0.185..0.424 rows=40.00 loops=1)
+                  Buffers: shared hit=59
+                  ->  Nested Loop (actual time=0.143..0.306 rows=40.00 loops=1)
+                        Buffers: shared hit=39
+                        ->  Index Scan using journal_entries_org_id_entry_date_idx on journal_entries e (actual time=0.070..0.077 rows=17.00 loops=1)
+                              Index Cond: ((entry_date >= '2026-11-01'::date) AND (entry_date <= '2026-11-30'::date))
+                              Index Searches: 1
+                              Buffers: shared hit=5
+                        ->  Bitmap Heap Scan on journal_lines l (actual time=0.007..0.008 rows=2.35 loops=17)
+                              Recheck Cond: (entry_id = e.id)
+                              Heap Blocks: exact=17
+                              Buffers: shared hit=34
+                              ->  Bitmap Index Scan on journal_lines_entry_id_idx (actual time=0.002..0.002 rows=2.35 loops=17)
+                                    Index Cond: (entry_id = e.id)
+                                    Index Searches: 17
+                                    Buffers: shared hit=17
+                  ->  Memoize (actual time=0.002..0.002 rows=1.00 loops=40)
+                        Cache Key: l.account_id
+                        Cache Mode: logical
+                        Hits: 30  Misses: 10  Evictions: 0  Overflows: 0  Memory Usage: 2kB
+                        Buffers: shared hit=20
+                        ->  Index Scan using accounts_pkey on accounts a (actual time=0.004..0.004 rows=1.00 loops=10)
+                              Index Cond: (id = l.account_id)
+                              Filter: (org_id = 'b57a5904-7b7b-4ca9-a696-9524ec95f81b'::uuid)
+                              Index Searches: 10
+                              Buffers: shared hit=20
+    Planning:
+      Buffers: shared hit=437
+    Planning Time: 19.945 ms
+    Execution Time: 0.892 ms
+
+=== [finance] SELECT so.branch_id AS branch_id, sum(i.total - i.amount_paid) AS ar FROM sales.customer_invoices i JOIN sales...
+    Execution Time: 0.183 ms | scans: Bitmap Heap Scan, Index Scan
+    GroupAggregate (actual time=0.132..0.135 rows=2.00 loops=1)
+      Group Key: so.branch_id
+      Buffers: shared hit=11
+      ->  Sort (actual time=0.123..0.124 rows=3.00 loops=1)
+            Sort Key: so.branch_id
+            Sort Method: quicksort  Memory: 25kB
+            Buffers: shared hit=11
+            ->  Nested Loop (actual time=0.070..0.078 rows=3.00 loops=1)
+                  Buffers: shared hit=8
+                  ->  Bitmap Heap Scan on customer_invoices i (actual time=0.044..0.046 rows=3.00 loops=1)
+                        Recheck Cond: (org_id = 'b57a5904-7b7b-4ca9-a696-9524ec95f81b'::uuid)
+                        Filter: ((status = ANY ('{posted,partially_paid}'::text[])) AND (invoice_date <= '2026-11-30'::date))
+                        Heap Blocks: exact=1
+                        Buffers: shared hit=2
+                        ->  Bitmap Index Scan on customer_invoices_org_id_number_key (actual time=0.010..0.010 rows=3.00 loops=1)
+                              Index Cond: (org_id = 'b57a5904-7b7b-4ca9-a696-9524ec95f81b'::uuid)
+                              Index Searches: 1
+                              Buffers: shared hit=1
+                  ->  Index Scan using sales_orders_pkey on sales_orders so (actual time=0.009..0.009 rows=1.00 loops=3)
+                        Index Cond: (id = i.so_id)
+                        Index Searches: 3
+                        Buffers: shared hit=6
+    Planning:
+      Buffers: shared hit=140
+    Planning Time: 6.564 ms
+    Execution Time: 0.183 ms
+
+=== [finance] SELECT po.branch_id AS branch_id, sum(i.total - i.amount_paid) AS ap FROM procurement.vendor_invoices i JOIN p...
+    Execution Time: 0.127 ms | scans: Index Scan
+    GroupAggregate (actual time=0.074..0.077 rows=2.00 loops=1)
+      Group Key: po.branch_id
+      Buffers: shared hit=6
+      ->  Sort (actual time=0.066..0.067 rows=2.00 loops=1)
+            Sort Key: po.branch_id
+            Sort Method: quicksort  Memory: 25kB
+            Buffers: shared hit=6
+            ->  Nested Loop (actual time=0.049..0.055 rows=2.00 loops=1)
+                  Buffers: shared hit=6
+                  ->  Index Scan using vendor_invoices_org_id_number_key on vendor_invoices i (actual time=0.028..0.030 rows=2.00 loops=1)
+                        Index Cond: (org_id = 'b57a5904-7b7b-4ca9-a696-9524ec95f81b'::uuid)
+                        Filter: ((status = ANY ('{posted,partially_paid}'::text[])) AND (invoice_date <= '2026-11-30'::date))
+                        Rows Removed by Filter: 2
+                        Index Searches: 1
+                        Buffers: shared hit=2
+                  ->  Index Scan using purchase_orders_pkey on purchase_orders po (actual time=0.010..0.010 rows=1.00 loops=2)
+                        Index Cond: (id = i.po_id)
+                        Index Searches: 2
+                        Buffers: shared hit=4
+    Planning:
+      Buffers: shared hit=149
+    Planning Time: 8.634 ms
+    Execution Time: 0.127 ms
+
+=== [finance] SELECT coalesce(sum(l.debit - l.credit),0) AS c FROM finance.journal_lines l JOIN finance.journal_entries e ON...
+    Execution Time: 0.146 ms | scans: Bitmap Heap Scan, Index Scan
+    Aggregate (actual time=0.084..0.085 rows=1.00 loops=1)
+      Buffers: shared hit=12
+      ->  Nested Loop (actual time=0.064..0.076 rows=4.00 loops=1)
+            Buffers: shared hit=12
+            ->  Nested Loop (actual time=0.052..0.056 rows=4.00 loops=1)
+                  Buffers: shared hit=4
+                  ->  Index Scan using accounts_org_id_system_key_key on accounts a (actual time=0.020..0.021 rows=1.00 loops=1)
+                        Index Cond: ((org_id = 'b57a5904-7b7b-4ca9-a696-9524ec95f81b'::uuid) AND (system_key = 'bank'::text))
+                        Index Searches: 1
+                        Buffers: shared hit=2
+                  ->  Bitmap Heap Scan on journal_lines l (actual time=0.029..0.030 rows=4.00 loops=1)
+                        Recheck Cond: (account_id = a.id)
+                        Heap Blocks: exact=1
+                        Buffers: shared hit=2
+                        ->  Bitmap Index Scan on journal_lines_account_id_idx (actual time=0.008..0.008 rows=4.00 loops=1)
+                              Index Cond: (account_id = a.id)
+                              Index Searches: 1
+                              Buffers: shared hit=1
+            ->  Index Scan using journal_entries_pkey on journal_entries e (actual time=0.004..0.004 rows=1.00 loops=4)
+                  Index Cond: (id = l.entry_id)
+                  Filter: ((entry_date <= '2026-11-30'::date) AND (status = 'posted'::text))
+                  Index Searches: 4
+                  Buffers: shared hit=8
+    Planning:
+      Buffers: shared hit=1
+    Planning Time: 0.425 ms
+    Execution Time: 0.146 ms
+
+=== [inventory] SELECT w.branch_id AS branch_id, w.id AS warehouse_id, w.code AS warehouse, sum(b.qty) AS qty, sum(b.value) AS...
+    Execution Time: 0.351 ms | scans: Bitmap Heap Scan, Index Scan, Seq Scan
+    Sort (actual time=0.207..0.210 rows=2.00 loops=1)
+      Sort Key: w.code
+      Sort Method: quicksort  Memory: 25kB
+      Buffers: shared hit=9
+      ->  GroupAggregate (actual time=0.194..0.199 rows=2.00 loops=1)
+            Group Key: w.id
+            Buffers: shared hit=9
+            ->  Nested Loop (actual time=0.179..0.190 rows=3.00 loops=1)
+                  Buffers: shared hit=9
+                  ->  Merge Left Join (actual time=0.148..0.151 rows=2.00 loops=1)
+                        Merge Cond: (w.id = reservations.warehouse_id)
+                        Buffers: shared hit=5
+                        ->  Sort (actual time=0.090..0.092 rows=2.00 loops=1)
+                              Sort Key: w.id
+                              Sort Method: quicksort  Memory: 25kB
+                              Buffers: shared hit=3
+                              ->  Hash Join (actual time=0.081..0.083 rows=2.00 loops=1)
+                                    Hash Cond: (w.branch_id = br.id)
+                                    Buffers: shared hit=3
+                                    ->  Seq Scan on warehouses w (actual time=0.028..0.029 rows=2.00 loops=1)
+                                          Buffers: shared hit=1
+                                    ->  Hash (actual time=0.034..0.035 rows=2.00 loops=1)
+                                          Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                          Buffers: shared hit=2
+                                          ->  Bitmap Heap Scan on branches br (actual time=0.028..0.029 rows=2.00 loops=1)
+                                                Recheck Cond: (org_id = 'b57a5904-7b7b-4ca9-a696-9524ec95f81b'::uuid)
+                                                Heap Blocks: exact=1
+                                                Buffers: shared hit=2
+                                                ->  Bitmap Index Scan on branches_org_id_code_key (actual time=0.009..0.009 rows=2.00 loops=1)
+                                                      Index Cond: (org_id = 'b57a5904-7b7b-4ca9-a696-9524ec95f81b'::uuid)
+                                                      Index Searches: 1
+                                                      Buffers: shared hit=1
+                        ->  GroupAggregate (actual time=0.055..0.055 rows=1.00 loops=1)
+                              Group Key: reservations.warehouse_id
+                              Buffers: shared hit=2
+                              ->  Sort (actual time=0.046..0.046 rows=2.00 loops=1)
+                                    Sort Key: reservations.warehouse_id
+                                    Sort Method: quicksort  Memory: 25kB
+                                    Buffers: shared hit=2
+                                    ->  Bitmap Heap Scan on reservations (actual time=0.030..0.031 rows=2.00 loops=1)
+                                          Recheck Cond: (status = 'active'::text)
+                                          Heap Blocks: exact=1
+                                          Buffers: shared hit=2
+                                          ->  Bitmap Index Scan on reservations_item_id_warehouse_id_idx (actual time=0.007..0.008 rows=3.00 loops=1)
+                                                Index Searches: 1
+                                                Buffers: shared hit=1
+                  ->  Index Scan using stock_balances_pkey on stock_balances b (actual time=0.016..0.017 rows=1.50 loops=2)
+                        Index Cond: (warehouse_id = w.id)
+                        Index Searches: 2
+                        Buffers: shared hit=4
+    Planning:
+      Buffers: shared hit=175
+    Planning Time: 12.992 ms
+    Execution Time: 0.351 ms
+
+=== [inventory] SELECT coalesce(l.branch_id::text,'unassigned') AS branch_id, sum(CASE WHEN a.type='revenue' THEN l.credit - l...
+    Execution Time: 0.408 ms | scans: Bitmap Heap Scan, Index Scan
+    GroupAggregate (actual time=0.310..0.324 rows=3.00 loops=1)
+      Group Key: (COALESCE((l.branch_id)::text, 'unassigned'::text))
+      Buffers: shared hit=56
+      ->  Sort (actual time=0.289..0.293 rows=40.00 loops=1)
+            Sort Key: (COALESCE((l.branch_id)::text, 'unassigned'::text))
+            Sort Method: quicksort  Memory: 27kB
+            Buffers: shared hit=56
+            ->  Nested Loop (actual time=0.056..0.260 rows=40.00 loops=1)
+                  Buffers: shared hit=56
+                  ->  Nested Loop (actual time=0.041..0.182 rows=40.00 loops=1)
+                        Buffers: shared hit=36
+                        ->  Index Scan using journal_entries_org_id_entry_date_idx on journal_entries e (actual time=0.017..0.024 rows=17.00 loops=1)
+                              Index Cond: ((entry_date >= '2026-11-01'::date) AND (entry_date <= '2026-11-30'::date))
+                              Index Searches: 1
+                              Buffers: shared hit=2
+                        ->  Bitmap Heap Scan on journal_lines l (actual time=0.004..0.004 rows=2.35 loops=17)
+                              Recheck Cond: (entry_id = e.id)
+                              Heap Blocks: exact=17
+                              Buffers: shared hit=34
+                              ->  Bitmap Index Scan on journal_lines_entry_id_idx (actual time=0.002..0.002 rows=2.35 loops=17)
+                                    Index Cond: (entry_id = e.id)
+                                    Index Searches: 17
+                                    Buffers: shared hit=17
+                  ->  Memoize (actual time=0.001..0.001 rows=1.00 loops=40)
+                        Cache Key: l.account_id
+                        Cache Mode: logical
+                        Hits: 30  Misses: 10  Evictions: 0  Overflows: 0  Memory Usage: 2kB
+                        Buffers: shared hit=20
+                        ->  Index Scan using accounts_pkey on accounts a (actual time=0.003..0.003 rows=1.00 loops=10)
+                              Index Cond: (id = l.account_id)
+                              Filter: (org_id = 'b57a5904-7b7b-4ca9-a696-9524ec95f81b'::uuid)
+                              Index Searches: 10
+                              Buffers: shared hit=20
+    Planning:
+      Buffers: shared hit=1
+    Planning Time: 0.430 ms
+    Execution Time: 0.408 ms
+
+=== [inventory] SELECT so.branch_id AS branch_id, sum(i.total - i.amount_paid) AS ar FROM sales.customer_invoices i JOIN sales...
+    Execution Time: 0.193 ms | scans: Bitmap Heap Scan, Index Scan
+    GroupAggregate (actual time=0.132..0.135 rows=2.00 loops=1)
+      Group Key: so.branch_id
+      Buffers: shared hit=8
+      ->  Sort (actual time=0.119..0.121 rows=3.00 loops=1)
+            Sort Key: so.branch_id
+            Sort Method: quicksort  Memory: 25kB
+            Buffers: shared hit=8
+            ->  Nested Loop (actual time=0.074..0.096 rows=3.00 loops=1)
+                  Buffers: shared hit=8
+                  ->  Bitmap Heap Scan on customer_invoices i (actual time=0.046..0.050 rows=3.00 loops=1)
+                        Recheck Cond: (org_id = 'b57a5904-7b7b-4ca9-a696-9524ec95f81b'::uuid)
+                        Filter: ((status = ANY ('{posted,partially_paid}'::text[])) AND (invoice_date <= '2026-11-30'::date))
+                        Heap Blocks: exact=1
+                        Buffers: shared hit=2
+                        ->  Bitmap Index Scan on customer_invoices_org_id_number_key (actual time=0.014..0.015 rows=3.00 loops=1)
+                              Index Cond: (org_id = 'b57a5904-7b7b-4ca9-a696-9524ec95f81b'::uuid)
+                              Index Searches: 1
+                              Buffers: shared hit=1
+                  ->  Index Scan using sales_orders_pkey on sales_orders so (actual time=0.013..0.013 rows=1.00 loops=3)
+                        Index Cond: (id = i.so_id)
+                        Index Searches: 3
+                        Buffers: shared hit=6
+    Planning Time: 0.201 ms
+    Execution Time: 0.193 ms
+
+=== [inventory] SELECT po.branch_id AS branch_id, sum(i.total - i.amount_paid) AS ap FROM procurement.vendor_invoices i JOIN p...
+    Execution Time: 0.123 ms | scans: Index Scan
+    GroupAggregate (actual time=0.062..0.066 rows=2.00 loops=1)
+      Group Key: po.branch_id
+      Buffers: shared hit=6
+      ->  Sort (actual time=0.052..0.053 rows=2.00 loops=1)
+            Sort Key: po.branch_id
+            Sort Method: quicksort  Memory: 25kB
+            Buffers: shared hit=6
+            ->  Nested Loop (actual time=0.035..0.043 rows=2.00 loops=1)
+                  Buffers: shared hit=6
+                  ->  Index Scan using vendor_invoices_org_id_number_key on vendor_invoices i (actual time=0.025..0.028 rows=2.00 loops=1)
+                        Index Cond: (org_id = 'b57a5904-7b7b-4ca9-a696-9524ec95f81b'::uuid)
+                        Filter: ((status = ANY ('{posted,partially_paid}'::text[])) AND (invoice_date <= '2026-11-30'::date))
+                        Rows Removed by Filter: 2
+                        Index Searches: 1
+                        Buffers: shared hit=2
+                  ->  Index Scan using purchase_orders_pkey on purchase_orders po (actual time=0.005..0.005 rows=1.00 loops=2)
+                        Index Cond: (id = i.po_id)
+                        Index Searches: 2
+                        Buffers: shared hit=4
+    Planning Time: 0.322 ms
+    Execution Time: 0.123 ms
+
+=== [inventory] SELECT coalesce(sum(l.debit - l.credit),0) AS c FROM finance.journal_lines l JOIN finance.journal_entries e ON...
+    Execution Time: 0.157 ms | scans: Bitmap Heap Scan, Index Scan
+    Aggregate (actual time=0.090..0.091 rows=1.00 loops=1)
+      Buffers: shared hit=12
+      ->  Nested Loop (actual time=0.063..0.079 rows=4.00 loops=1)
+            Buffers: shared hit=12
+            ->  Nested Loop (actual time=0.051..0.055 rows=4.00 loops=1)
+                  Buffers: shared hit=4
+                  ->  Index Scan using accounts_org_id_system_key_key on accounts a (actual time=0.019..0.020 rows=1.00 loops=1)
+                        Index Cond: ((org_id = 'b57a5904-7b7b-4ca9-a696-9524ec95f81b'::uuid) AND (system_key = 'bank'::text))
+                        Index Searches: 1
+                        Buffers: shared hit=2
+                  ->  Bitmap Heap Scan on journal_lines l (actual time=0.029..0.030 rows=4.00 loops=1)
+                        Recheck Cond: (account_id = a.id)
+                        Heap Blocks: exact=1
+                        Buffers: shared hit=2
+                        ->  Bitmap Index Scan on journal_lines_account_id_idx (actual time=0.006..0.006 rows=4.00 loops=1)
+                              Index Cond: (account_id = a.id)
+                              Index Searches: 1
+                              Buffers: shared hit=1
+            ->  Index Scan using journal_entries_pkey on journal_entries e (actual time=0.005..0.005 rows=1.00 loops=4)
+                  Index Cond: (id = l.entry_id)
+                  Filter: ((entry_date <= '2026-11-30'::date) AND (status = 'posted'::text))
+                  Index Searches: 4
+                  Buffers: shared hit=8
+    Planning:
+      Buffers: shared hit=1
+    Planning Time: 0.579 ms
+    Execution Time: 0.157 ms
+
+=== [procurement] SELECT v.id AS vendor_id, v.name AS vendor, sum(rl.qty * rl.unit_cost) AS receipt_spend FROM procurement.goods...
+    Execution Time: 0.326 ms | scans: Bitmap Heap Scan, Index Scan, Seq Scan
+    Sort (actual time=0.199..0.201 rows=2.00 loops=1)
+      Sort Key: (sum((rl.qty * rl.unit_cost))) DESC
+      Sort Method: quicksort  Memory: 25kB
+      Buffers: shared hit=24
+      ->  GroupAggregate (actual time=0.162..0.166 rows=2.00 loops=1)
+            Group Key: v.id
+            Buffers: shared hit=21
+            ->  Sort (actual time=0.145..0.147 rows=5.00 loops=1)
+                  Sort Key: v.id
+                  Sort Method: quicksort  Memory: 25kB
+                  Buffers: shared hit=21
+                  ->  Nested Loop (actual time=0.122..0.136 rows=5.00 loops=1)
+                        Buffers: shared hit=21
+                        ->  Hash Join (actual time=0.101..0.106 rows=5.00 loops=1)
+                              Hash Cond: (rl.receipt_id = g.id)
+                              Buffers: shared hit=11
+                              ->  Seq Scan on receipt_lines rl (actual time=0.036..0.036 rows=5.00 loops=1)
+                                    Buffers: shared hit=1
+                              ->  Hash (actual time=0.058..0.059 rows=4.00 loops=1)
+                                    Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                    Buffers: shared hit=10
+                                    ->  Nested Loop (actual time=0.042..0.053 rows=4.00 loops=1)
+                                          Buffers: shared hit=10
+                                          ->  Bitmap Heap Scan on goods_receipts g (actual time=0.029..0.031 rows=4.00 loops=1)
+                                                Recheck Cond: (org_id = 'b57a5904-7b7b-4ca9-a696-9524ec95f81b'::uuid)
+                                                Filter: ((receipt_date >= '2026-11-01'::date) AND (receipt_date <= '2026-11-30'::date) AND (status = 'posted'::text))
+                                                Heap Blocks: exact=1
+                                                Buffers: shared hit=2
+                                                ->  Bitmap Index Scan on goods_receipts_org_id_number_key (actual time=0.009..0.009 rows=4.00 loops=1)
+                                                      Index Cond: (org_id = 'b57a5904-7b7b-4ca9-a696-9524ec95f81b'::uuid)
+                                                      Index Searches: 1
+                                                      Buffers: shared hit=1
+                                          ->  Index Scan using purchase_orders_pkey on purchase_orders po (actual time=0.004..0.004 rows=1.00 loops=4)
+                                                Index Cond: (id = g.po_id)
+                                                Index Searches: 4
+                                                Buffers: shared hit=8
+                        ->  Index Scan using vendors_pkey on vendors v (actual time=0.005..0.005 rows=1.00 loops=5)
+                              Index Cond: (id = po.vendor_id)
+                              Index Searches: 5
+                              Buffers: shared hit=10
+    Planning:
+      Buffers: shared hit=171
+    Planning Time: 14.646 ms
+    Execution Time: 0.326 ms
+
+=== [procurement] SELECT coalesce(sum(CASE WHEN po.status IN ('approved','partially_received') THEN (l.qty - l.received_qty) * l...
+    Execution Time: 0.172 ms | scans: Bitmap Heap Scan, Index Scan
+    Aggregate (actual time=0.118..0.119 rows=1.00 loops=1)
+      Buffers: shared hit=10
+      ->  Nested Loop (actual time=0.068..0.101 rows=5.00 loops=1)
+            Buffers: shared hit=10
+            ->  Index Scan using purchase_orders_org_id_number_key on purchase_orders po (actual time=0.025..0.028 rows=4.00 loops=1)
+                  Index Cond: (org_id = 'b57a5904-7b7b-4ca9-a696-9524ec95f81b'::uuid)
+                  Index Searches: 1
+                  Buffers: shared hit=2
+            ->  Bitmap Heap Scan on po_lines l (actual time=0.013..0.013 rows=1.25 loops=4)
+                  Recheck Cond: (po_id = po.id)
+                  Heap Blocks: exact=4
+                  Buffers: shared hit=8
+                  ->  Bitmap Index Scan on po_lines_po_id_line_no_key (actual time=0.003..0.003 rows=1.25 loops=4)
+                        Index Cond: (po_id = po.id)
+                        Index Searches: 4
+                        Buffers: shared hit=4
+    Planning:
+      Buffers: shared hit=64
+    Planning Time: 3.827 ms
+    Execution Time: 0.172 ms
+
+=== [procurement] SELECT count(*) FILTER (WHERE i.status <> 'reversed') AS invoices, count(*) FILTER (WHERE i.status='match_exce...
+    Execution Time: 0.360 ms | scans: Index Only Scan, Index Scan
+    Aggregate (actual time=0.281..0.282 rows=1.00 loops=1)
+      Buffers: shared hit=10
+      ->  Nested Loop (actual time=0.253..0.271 rows=4.00 loops=1)
+            Buffers: shared hit=10
+            ->  Index Scan using vendor_invoices_org_id_number_key on vendor_invoices i (actual time=0.018..0.022 rows=4.00 loops=1)
+                  Index Cond: (org_id = 'b57a5904-7b7b-4ca9-a696-9524ec95f81b'::uuid)
+                  Filter: ((invoice_date >= '2026-11-01'::date) AND (invoice_date <= '2026-11-30'::date))
+                  Index Searches: 1
+                  Buffers: shared hit=2
+            ->  Index Only Scan using purchase_orders_pkey on purchase_orders po (actual time=0.060..0.060 rows=1.00 loops=4)
+                  Index Cond: (id = i.po_id)
+                  Heap Fetches: 4
+                  Index Searches: 4
+                  Buffers: shared hit=8
+    Planning:
+      Buffers: shared hit=3
+    Planning Time: 0.603 ms
+    Execution Time: 0.360 ms
+
+=== [procurement] SELECT avg(pm.payment_date - i.invoice_date) AS d FROM procurement.vendor_payment_allocations a JOIN procureme...
+    Execution Time: 0.193 ms | scans: Bitmap Heap Scan, Index Only Scan, Index Scan
+    Aggregate (actual time=0.130..0.132 rows=1.00 loops=1)
+      Buffers: shared hit=14
+      ->  Nested Loop (actual time=0.093..0.114 rows=2.00 loops=1)
+            Buffers: shared hit=14
+            ->  Nested Loop (actual time=0.081..0.098 rows=2.00 loops=1)
+                  Buffers: shared hit=10
+                  ->  Nested Loop (actual time=0.066..0.080 rows=2.00 loops=1)
+                        Buffers: shared hit=6
+                        ->  Bitmap Heap Scan on vendor_payments pm (actual time=0.041..0.042 rows=2.00 loops=1)
+                              Recheck Cond: (org_id = 'b57a5904-7b7b-4ca9-a696-9524ec95f81b'::uuid)
+                              Filter: ((payment_date >= '2026-11-01'::date) AND (payment_date <= '2026-11-30'::date) AND (status = 'posted'::text))
+                              Heap Blocks: exact=1
+                              Buffers: shared hit=2
+                              ->  Bitmap Index Scan on vendor_payments_org_id_number_key (actual time=0.009..0.010 rows=2.00 loops=1)
+                                    Index Cond: (org_id = 'b57a5904-7b7b-4ca9-a696-9524ec95f81b'::uuid)
+                                    Index Searches: 1
+                                    Buffers: shared hit=1
+                        ->  Bitmap Heap Scan on vendor_payment_allocations a (actual time=0.014..0.014 rows=1.00 loops=2)
+                              Recheck Cond: (payment_id = pm.id)
+                              Heap Blocks: exact=2
+                              Buffers: shared hit=4
+                              ->  Bitmap Index Scan on vendor_payment_allocations_pkey (actual time=0.004..0.004 rows=1.00 loops=2)
+                                    Index Cond: (payment_id = pm.id)
+                                    Index Searches: 2
+                                    Buffers: shared hit=2
+                  ->  Index Scan using vendor_invoices_pkey on vendor_invoices i (actual time=0.007..0.007 rows=1.00 loops=2)
+                        Index Cond: (id = a.invoice_id)
+                        Index Searches: 2
+                        Buffers: shared hit=4
+            ->  Index Only Scan using purchase_orders_pkey on purchase_orders po (actual time=0.007..0.007 rows=1.00 loops=2)
+                  Index Cond: (id = i.po_id)
+                  Heap Fetches: 2
+                  Index Searches: 2
+                  Buffers: shared hit=4
+    Planning:
+      Buffers: shared hit=118
+    Planning Time: 7.526 ms
+    Execution Time: 0.193 ms
+
+=== [sales] SELECT c.id AS customer_id, c.name AS customer, sum(i.subtotal) AS customer_revenue, count(*) AS invoices FROM...
+    Execution Time: 0.652 ms | scans: Bitmap Heap Scan, Index Only Scan, Index Scan
+    Sort (actual time=0.499..0.504 rows=2.00 loops=1)
+      Sort Key: (sum(i.subtotal)) DESC
+      Sort Method: quicksort  Memory: 25kB
+      Buffers: shared hit=14
+      ->  GroupAggregate (actual time=0.474..0.484 rows=2.00 loops=1)
+            Group Key: c.id
+            Buffers: shared hit=14
+            ->  Sort (actual time=0.455..0.460 rows=3.00 loops=1)
+                  Sort Key: c.id
+                  Sort Method: quicksort  Memory: 25kB
+                  Buffers: shared hit=14
+                  ->  Nested Loop (actual time=0.398..0.436 rows=3.00 loops=1)
+                        Buffers: shared hit=14
+                        ->  Nested Loop (actual time=0.330..0.355 rows=3.00 loops=1)
+                              Buffers: shared hit=8
+                              ->  Bitmap Heap Scan on customer_invoices i (actual time=0.079..0.086 rows=3.00 loops=1)
+                                    Recheck Cond: (org_id = 'b57a5904-7b7b-4ca9-a696-9524ec95f81b'::uuid)
+                                    Filter: ((invoice_date >= '2026-11-01'::date) AND (invoice_date <= '2026-11-30'::date) AND (status <> 'reversed'::text))
+                                    Heap Blocks: exact=1
+                                    Buffers: shared hit=2
+                                    ->  Bitmap Index Scan on customer_invoices_org_id_number_key (actual time=0.018..0.018 rows=3.00 loops=1)
+                                          Index Cond: (org_id = 'b57a5904-7b7b-4ca9-a696-9524ec95f81b'::uuid)
+                                          Index Searches: 1
+                                          Buffers: shared hit=1
+                              ->  Index Only Scan using sales_orders_pkey on sales_orders so (actual time=0.085..0.086 rows=1.00 loops=3)
+                                    Index Cond: (id = i.so_id)
+                                    Heap Fetches: 3
+                                    Index Searches: 3
+                                    Buffers: shared hit=6
+                        ->  Index Scan using customers_pkey on customers c (actual time=0.023..0.023 rows=1.00 loops=3)
+                              Index Cond: (id = i.customer_id)
+                              Index Searches: 3
+                              Buffers: shared hit=6
+    Planning:
+      Buffers: shared hit=56
+    Planning Time: 5.602 ms
+    Execution Time: 0.652 ms
+
+=== [sales] SELECT coalesce(sum(l.shipped_qty),0) AS shipped, coalesce(sum(l.qty),0) AS ordered FROM sales.so_lines l JOIN...
+    Execution Time: 0.164 ms | scans: Bitmap Heap Scan, Index Scan
+    Aggregate (actual time=0.107..0.108 rows=1.00 loops=1)
+      Buffers: shared hit=10
+      ->  Nested Loop (actual time=0.069..0.098 rows=5.00 loops=1)
+            Buffers: shared hit=10
+            ->  Bitmap Heap Scan on sales_orders so (actual time=0.037..0.039 rows=4.00 loops=1)
+                  Recheck Cond: (org_id = 'b57a5904-7b7b-4ca9-a696-9524ec95f81b'::uuid)
+                  Filter: (status = ANY ('{confirmed,partially_shipped,shipped,invoiced,closed}'::text[]))
+                  Heap Blocks: exact=1
+                  Buffers: shared hit=2
+                  ->  Bitmap Index Scan on sales_orders_org_id_number_key (actual time=0.012..0.012 rows=4.00 loops=1)
+                        Index Cond: (org_id = 'b57a5904-7b7b-4ca9-a696-9524ec95f81b'::uuid)
+                        Index Searches: 1
+                        Buffers: shared hit=1
+            ->  Bitmap Heap Scan on so_lines l (actual time=0.009..0.010 rows=1.25 loops=4)
+                  Recheck Cond: (so_id = so.id)
+                  Heap Blocks: exact=4
+                  Buffers: shared hit=8
+                  ->  Bitmap Index Scan on so_lines_so_id_line_no_key (actual time=0.004..0.004 rows=1.25 loops=4)
+                        Index Cond: (so_id = so.id)
+                        Index Searches: 4
+                        Buffers: shared hit=4
+    Planning:
+      Buffers: shared hit=54
+    Planning Time: 3.712 ms
+    Execution Time: 0.164 ms
+
+=== [sales] SELECT coalesce(sum(i.total - i.amount_paid),0) AS ar FROM sales.customer_invoices i JOIN sales.sales_orders s...
+    Execution Time: 0.103 ms | scans: Bitmap Heap Scan, Index Only Scan, Index Scan
+    Aggregate (actual time=0.053..0.053 rows=1.00 loops=1)
+      Buffers: shared hit=8
+      ->  Nested Loop (actual time=0.037..0.046 rows=3.00 loops=1)
+            Buffers: shared hit=8
+            ->  Bitmap Heap Scan on customer_invoices i (actual time=0.026..0.028 rows=3.00 loops=1)
+                  Recheck Cond: (org_id = 'b57a5904-7b7b-4ca9-a696-9524ec95f81b'::uuid)
+                  Filter: ((status = ANY ('{posted,partially_paid}'::text[])) AND (invoice_date <= '2026-11-30'::date))
+                  Heap Blocks: exact=1
+                  Buffers: shared hit=2
+                  ->  Bitmap Index Scan on customer_invoices_org_id_number_key (actual time=0.008..0.008 rows=3.00 loops=1)
+                        Index Cond: (org_id = 'b57a5904-7b7b-4ca9-a696-9524ec95f81b'::uuid)
+                        Index Searches: 1
+                        Buffers: shared hit=1
+            ->  Index Only Scan using sales_orders_pkey on sales_orders so (actual time=0.005..0.005 rows=1.00 loops=3)
+                  Index Cond: (id = i.so_id)
+                  Heap Fetches: 3
+                  Index Searches: 3
+                  Buffers: shared hit=6
+    Planning Time: 0.193 ms
+    Execution Time: 0.103 ms
+
+=== [sales] SELECT it.sku, it.name, sum(l.shipped_qty * l.unit_price) AS shipped_value FROM sales.so_lines l JOIN sales.sa...
+    Execution Time: 0.220 ms | scans: Bitmap Heap Scan, Index Scan, Seq Scan
+    Limit (actual time=0.145..0.147 rows=2.00 loops=1)
+      Buffers: shared hit=13
+      ->  Sort (actual time=0.144..0.146 rows=2.00 loops=1)
+            Sort Key: (sum((l.shipped_qty * l.unit_price))) DESC
+            Sort Method: quicksort  Memory: 25kB
+            Buffers: shared hit=13
+            ->  GroupAggregate (actual time=0.133..0.140 rows=2.00 loops=1)
+                  Group Key: it.sku, it.name
+                  Filter: (sum(l.shipped_qty) > '0'::numeric)
+                  Buffers: shared hit=13
+                  ->  Sort (actual time=0.114..0.116 rows=5.00 loops=1)
+                        Sort Key: it.sku, it.name
+                        Sort Method: quicksort  Memory: 25kB
+                        Buffers: shared hit=13
+                        ->  Nested Loop (actual time=0.091..0.105 rows=5.00 loops=1)
+                              Buffers: shared hit=13
+                              ->  Hash Join (actual time=0.066..0.071 rows=5.00 loops=1)
+                                    Hash Cond: (l.so_id = so.id)
+                                    Buffers: shared hit=3
+                                    ->  Seq Scan on so_lines l (actual time=0.025..0.026 rows=5.00 loops=1)
+                                          Buffers: shared hit=1
+                                    ->  Hash (actual time=0.029..0.029 rows=4.00 loops=1)
+                                          Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                          Buffers: shared hit=2
+                                          ->  Bitmap Heap Scan on sales_orders so (actual time=0.022..0.023 rows=4.00 loops=1)
+                                                Recheck Cond: (org_id = 'b57a5904-7b7b-4ca9-a696-9524ec95f81b'::uuid)
+                                                Heap Blocks: exact=1
+                                                Buffers: shared hit=2
+                                                ->  Bitmap Index Scan on sales_orders_org_id_number_key (actual time=0.007..0.007 rows=4.00 loops=1)
+                                                      Index Cond: (org_id = 'b57a5904-7b7b-4ca9-a696-9524ec95f81b'::uuid)
+                                                      Index Searches: 1
+                                                      Buffers: shared hit=1
+                              ->  Index Scan using items_pkey on items it (actual time=0.006..0.006 rows=1.00 loops=5)
+                                    Index Cond: (id = l.item_id)
+                                    Index Searches: 5
+                                    Buffers: shared hit=10
+    Planning:
+      Buffers: shared hit=48
+    Planning Time: 5.049 ms
+    Execution Time: 0.220 ms
+
+# dataset size: 40 journal lines (demo scale; planners choose sequential scans on tiny tables)

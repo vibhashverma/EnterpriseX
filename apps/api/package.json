@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "migrate": "tsx src/db/migrate.ts",
+    "demo": "tsx src/db/demo.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
