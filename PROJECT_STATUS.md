@@ -2,7 +2,7 @@
 Updated: 2026-11-28
 
 ## Current phase
-Phase 3 in progress. DB schema (001-006) done. Procurement P2P + auth + approvals + RBAC/scope done and tested (44 tests). Remaining: sales/O2C, saga engine + outbox worker, FastAPI, frontend, integrations, docker/CI files, docs/evidence/video/PDF.
+Backend largely done: schema 001-007, P2P + O2C, auth/RBAC/approvals, saga + outbox + job queue, Python finance engine + FastAPI processing. Node: 60 tests. Python: 41 tests. Remaining: FastAPI analytics (A06), admin/period-close/adjustment/integration endpoints, OpenAPI/Postman, Next.js frontend, Docker/CI/governance files, incidents, evidence, video, PDF.
 
 ## Environment (verified 2026-11-28)
 | Component | State |
@@ -22,6 +22,9 @@ Phase 3 in progress. DB schema (001-006) done. Procurement P2P + auth + approval
 - Migration runner (ordered, checksummed, gap-checked) + 001 platform + 002 finance; 12 DB invariant tests pass (evidence/assessment-03-database)
 
 - Auth (JWT + rotating refresh, lockout, revocation), RBAC + branch/dept/warehouse scopes, approval limits, no-self-approval, SoD, concurrent-approval safety; P2P services with idempotency, 3-way match, compensation (evidence/assessment-04-authorization, evidence/capstone)
+
+- Saga engine (persisted state, crash resume, compensation, stuck+recovery), transactional outbox, PG job queue with retry/dead-letter (evidence/capstone)
+- FastAPI finance-service: journal validation, tax (line/document rounding, inclusive), reconciliation, deterministic reports w/ checksum, journal export, bank CSV import w/ row errors; benchmark (evidence/assessment-05-python-finance)
 
 ## Known issues / blockers
 - No Docker, Redis, gh, cloud credentials → assessments 09, 11 (run), 14 only partially verifiable.

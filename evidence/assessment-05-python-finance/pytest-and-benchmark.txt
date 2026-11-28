@@ -1,0 +1,5 @@
+41 passed, 1 warning in 2.06s
+trial_balance n=  10000 lines:     57.4 ms  (174,334 lines/s)  balanced=True  deterministic=True
+trial_balance n= 100000 lines:    490.5 ms  (203,883 lines/s)  balanced=True  deterministic=True
+trial_balance n= 400000 lines:   1984.5 ms  (201,559 lines/s)  balanced=True  deterministic=True
+tax.calculate 50,000 lines: 1161.5 ms
