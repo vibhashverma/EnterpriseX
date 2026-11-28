@@ -1,0 +1,12 @@
+
+ RUN  v2.1.9 C:/Users/hp/Desktop/EnterpriseX/apps/api
+
+ ✓ tests/ledger.db.test.ts (12 tests) 5163ms
+   ✓ migration runner > is idempotent and rejects modified applied migrations and gaps 418ms
+ ✓ tests/p2p.db.test.ts (13 tests) 7560ms
+
+ Test Files  2 passed (2)
+      Tests  25 passed (25)
+   Start at  21:56:23
+   Duration  9.90s (transform 603ms, setup 0ms, collect 1.10s, tests 12.72s, environment 2ms, prepare 933ms)
+
