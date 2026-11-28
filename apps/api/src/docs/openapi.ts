@@ -38,7 +38,7 @@ export function buildOpenApi(routes: RouteInfo[]) {
   return {
     openapi: '3.0.3',
     info: { title: 'EnterpriseX ERP API', version: '1.0.0', description: 'Integrated finance, procurement, inventory and sales API. All amounts and quantities are **decimal strings** (never JSON numbers). Errors use one envelope: `{error:{code,message,details?,requestId}}`. Integrations marked MOCK/sandbox never reach real third parties. Synthetic data only; not accounting or tax advice.' },
-    servers: [{ url: 'http://127.0.0.1:4100', description: 'local development' }],
+    servers: [{ url: 'http://127.0.0.1:4310', description: 'local development' }],
     tags: [...new Set(routes.map((r) => CATALOG[key(r)].tag))].map((name) => ({ name })),
     paths,
     components: {
@@ -68,7 +68,7 @@ export function buildPostman(routes: RouteInfo[]) {
   return {
     info: { name: 'EnterpriseX ERP API', schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json', description: 'Generated from the live route table. Run "Auth → POST login" first; it stores {{token}}.' },
     auth: { type: 'bearer', bearer: [{ key: 'token', value: '{{token}}', type: 'string' }] },
-    variable: [{ key: 'baseUrl', value: 'http://127.0.0.1:4100' }, { key: 'token', value: '' }, { key: 'serviceToken', value: 'change-me-service-to-service-token' }, ...['id', 'vendorId', 'domain', 'name'].map((k) => ({ key: k, value: '' }))],
+    variable: [{ key: 'baseUrl', value: 'http://127.0.0.1:4310' }, { key: 'token', value: '' }, { key: 'serviceToken', value: 'change-me-service-to-service-token' }, ...['id', 'vendorId', 'domain', 'name'].map((k) => ({ key: k, value: '' }))],
     item: [...folders.entries()].map(([name, item]) => ({ name, item })),
   };
 }

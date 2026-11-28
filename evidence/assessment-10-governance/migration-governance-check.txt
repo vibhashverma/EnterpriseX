@@ -1,0 +1,13 @@
+migrations OK: 9 files, contiguous, append-only vs HEAD~1
+exit=0 (clean tree, expect 0)
+-- tamper test
+warning: in the working copy of 'database/migrations/003_masters_inventory.sql', LF will be replaced by CRLF the next time Git touches it
+ERROR: existing migrations must not be modified, renamed or deleted (add a new migration instead):
+M	database/migrations/003_masters_inventory.sql
+exit=1 (expect 1)
+-- gap test
+ERROR: expected migration number 010 but found 011_gap.sql
+exit=1 (expect 1)
+-- append test
+migrations OK: 10 files, contiguous, append-only vs HEAD
+exit=0 (expect 0)

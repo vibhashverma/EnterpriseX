@@ -8,7 +8,7 @@ export interface FinanceClient { call<T = any>(path: string, body: unknown, requ
  * Timeouts bound every attempt; failures surface as a safe 502/503 (no internal URLs or bodies leaked).
  */
 export function createFinanceClient(opts: { baseUrl?: string; token?: string; timeoutMs?: number; retries?: number } = {}): FinanceClient {
-  const baseUrl = opts.baseUrl ?? process.env.FINANCE_SERVICE_URL ?? 'http://127.0.0.1:8100';
+  const baseUrl = opts.baseUrl ?? process.env.FINANCE_SERVICE_URL ?? 'http://127.0.0.1:8311';
   const token = opts.token ?? process.env.SERVICE_TOKEN ?? 'change-me-service-to-service-token';
   const timeoutMs = opts.timeoutMs ?? 5000; const retries = opts.retries ?? 2;
   return {

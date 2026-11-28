@@ -2,7 +2,7 @@ import { createApp } from './app';
 import { createPool } from './db/pool';
 
 const pool = createPool();
-const port = Number(process.env.API_PORT ?? 4100);
+const port = Number(process.env.API_PORT ?? 4310);
 const server = createApp(pool).listen(port, '127.0.0.1', () => console.log(JSON.stringify({ level: 'info', msg: 'api listening', port })));
 
 // Graceful shutdown: stop accepting, let in-flight requests (and their transactions) finish, then close the pool.

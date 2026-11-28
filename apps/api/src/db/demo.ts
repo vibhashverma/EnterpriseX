@@ -89,7 +89,7 @@ if (process.argv[1]?.endsWith('demo.ts')) {
   if (process.argv.includes('--reset')) await admin.query(`DROP DATABASE IF EXISTS ${dbName} WITH (FORCE)`);
   if (!(await admin.query('SELECT 1 FROM pg_database WHERE datname=$1', [dbName])).rowCount) await admin.query(`CREATE DATABASE ${dbName}`);
   await admin.end();
-  const url = adminUrl.replace(//postgres$/, `/${dbName}`);
+  const url = adminUrl.replace(/\/postgres$/, `/${dbName}`);
   await migrate(url);
   const pool = createPool(url);
   const has = (await pool.query("SELECT count(*)::int n FROM platform.organizations")).rows[0].n;

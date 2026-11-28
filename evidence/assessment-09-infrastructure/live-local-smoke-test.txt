@@ -1,0 +1,25 @@
+Live local smoke test (no Docker) - 2026-11-28
+Processes: API (tsx src/server.ts) on 127.0.0.1:4310, finance-service (uvicorn) on 127.0.0.1:8311, PostgreSQL 18 on 127.0.0.1:5442.
+Ports were checked free immediately before starting (see PROJECT_STATUS.md); both services were stopped afterwards.
+
+health:   {"status":"ok"}   ready: {"status":"ready","db":"up"}   finance: {"status":"ready"}
+anonymous /me -> 401
+login ok, cookie: erp_rt (HttpOnly, Path=/api/v1/auth)
+trial balance: {'debit': '298442.9047', 'credit': '298442.9047', 'balanced': True}
+analytics (API -> FastAPI -> PostgreSQL, real HTTP hops): {'revenue': '6110.0000', 'cogs': '3391.9047', 'ar_outstanding': '3721.0000', 'ap_outstanding': '3730.0000', 'gross_margin_pct': '44.4860', 'cash_balance': '243750.0000'}
+report checksum: (True, 'd669502dfc744a97')
+subledger reconciliation: {'accounts_payable': True, 'accounts_receivable': True, 'inventory': True}
+refresh rotation: new token
+metrics unauth -> 401, with service token -> 200
+
+Migrations 001-009 applied on a real database (including 009, the read-only analytics role).
+
+Not verified here:
+ - graceful shutdown on SIGTERM (implemented in server.ts/worker.ts; Windows process termination does not deliver SIGTERM, so the path was not exercised)
+ - scripts/dev-start.ps1 as a single script (its individual commands were run by hand as above)
+ - Docker / Compose (Docker not installed)
+
+Incident during this run (disclosed): the first attempt used ports 4100/8100, which belong to other projects on this machine
+(a Multi-Tenant PM backend on 4100, MarketSphere's recommendation service on 8100; 3100 is ClientSphere). The API briefly bound
+127.0.0.1:4100 alongside the other project's listener until it was stopped; the finance-service could not bind 8100 and exited.
+EnterpriseX was moved to 4310 / 8311 / 3310 after verifying each is free and not owned by another process.

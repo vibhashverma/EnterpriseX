@@ -2,7 +2,7 @@
 Updated: 2026-11-28
 
 ## Current phase
-Backend + FastAPI complete and tested (Node 95 tests, Python 53). Remaining: Next.js frontend (A01), Docker/CI/governance files (A09-A11, cannot be executed here), deployment prep (A14), incident RCAs (A15), evidence READMEs, demo video, PDF, final report.
+Backend, FastAPI, integrations, API docs, infra/CI/governance files done. Node 95 tests, Python 53. Remaining: Next.js frontend (A01), incident RCAs (A15), per-assessment evidence READMEs, demo video, PDF, final report. Docker/CI/deploy are PREPARED but not executable here.
 
 ## Environment (verified 2026-11-28)
 | Component | State |
@@ -14,8 +14,8 @@ Backend + FastAPI complete and tested (Node 95 tests, Python 53). Remaining: Nex
 | Redis | **Missing** (something else listens on :6379; not touched). Fallback: Postgres-backed job queue (DECISIONS D-03). Redis/BullMQ = **Not executed** |
 | Docker | **Missing**. Dockerfiles/Compose will be written but **cannot be run or verified here** → "Not executed" |
 | ffmpeg / screen recorder | Missing; Playwright not installed. Video: try Playwright video capture, else script + storyboard |
-| Ports in use (untouched) | 3000, 4000, 5432, 6379, 8000 |
-| Ports chosen | web 3100, api 4100, finance-service 8100, postgres 5442 |
+| Ports in use by OTHER projects (never touch) | 3000, 3100, 4000, 4100, 5432, 6379, 8000, 8100, 8310 (verified by owning process 2026-11-28) |
+| Ports chosen (verified free) | web 3310, api 4310, finance-service 8311, postgres 5442 |
 
 ## Completed
 - Phase 0 planning docs (ARCHITECTURE, DECISIONS, TODO)
@@ -28,8 +28,12 @@ Backend + FastAPI complete and tested (Node 95 tests, Python 53). Remaining: Nex
 
 - A06 analytics (metric definitions, scoped KPIs, EXPLAIN evidence); A08 integrations (documents, vendor mock + HMAC webhook, bank import/reconcile, CSV imports, email sandbox); stock adjustments; finance/admin routes; worker; A13 OpenAPI + Postman + state/posting docs with drift tests; Express<->FastAPI contract tests
 
+- Infra: Dockerfiles, compose, Caddyfile, env templates, CI + release workflows (YAML-validated, never run), CODEOWNERS, PR template, migration governance script (verified positive+negative), backup/restore validation (VERIFIED locally), live local smoke test (VERIFIED)
+
 ## Known issues / blockers
 - Bug found and fixed by tests: module-level permission checks wrongly failed for scoped users (needModule vs resource-scoped require); FastAPI schema advertised floats for money fields.
+- Port incident 2026-11-28: ports 4100/8100/3100 belong to other projects; my API briefly shared 127.0.0.1:4100, stopped, EnterpriseX moved to 4310/8311/3310 (see evidence/assessment-09-infrastructure).
+- Graceful SIGTERM shutdown implemented but not exercised (Windows).
 - No Docker, Redis, gh, cloud credentials → assessments 09, 11 (run), 14 only partially verifiable.
 
 ## Next

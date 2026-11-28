@@ -1,8 +1,8 @@
 # ARCHITECTURE
 ```
-Browser -> Next.js (3100) -> Express API (4100, domain modules) -> PostgreSQL (5442)
+Browser -> Next.js (3310) -> Express API (4310, domain modules) -> PostgreSQL (5442)
                                    |  \-> Worker (jobs / outbox / saga resume, PG queue)
-                                   \---> FastAPI finance-service (8100): journal validation, tax, reconciliation, exports, reports, analytics
+                                   \---> FastAPI finance-service (8311): journal validation, tax, reconciliation, exports, reports, analytics
 ```
 ## Module ownership (schema per module; no cross-module writes, only service calls)
 | Schema | Owns |
