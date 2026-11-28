@@ -67,7 +67,7 @@ export async function seedDemo(c: pg.ClientBase) {
     ppv: await acct('5100', 'Purchase Price Variance', 'expense', 'ppv'), adj: await acct('5200', 'Inventory Adjustments', 'expense', 'inventory_adjustment'),
   };
   await q("INSERT INTO finance.periods (org_id,name,start_date,end_date,status) VALUES ($1,'2026-10','2026-10-01','2026-10-31','closed'),($1,'2026-11','2026-11-01','2026-11-30','open'),($1,'2026-12','2026-12-01','2026-12-31','open')", [org]);
-  for (const [t, p] of [['JE', 'JE'], ['GR', 'GR'], ['VI', 'VI'], ['VP', 'VP'], ['PO', 'PO'], ['PR', 'PR'], ['SO', 'SO'], ['SH', 'SH'], ['CI', 'CI'], ['CR', 'CR']])
+  for (const [t, p] of [['JE', 'JE'], ['GR', 'GR'], ['VI', 'VI'], ['VP', 'VP'], ['PO', 'PO'], ['PR', 'PR'], ['SO', 'SO'], ['SH', 'SH'], ['CI', 'CI'], ['CR', 'CR'], ['SA', 'SA']])
     await q('INSERT INTO platform.number_sequences (org_id,doc_type,prefix) VALUES ($1,$2,$3)', [org, t, p]);
   const tax = (await q("INSERT INTO finance.tax_codes (org_id,code,name,rate) VALUES ($1,'VAT10','Synthetic VAT 10%',10) RETURNING id", [org]))[0].id;
   for (const x of ['EA', 'BOX', 'KG']) await q('INSERT INTO inventory.uoms VALUES ($1,$1) ON CONFLICT DO NOTHING', [x]);

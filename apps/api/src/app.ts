@@ -9,9 +9,12 @@ import { financeRoutes } from './modules/finance/routes';
 import { adminRoutes } from './modules/admin/routes';
 import { createFinanceClient, FinanceClient } from './integrations/financeClient';
 import { Exporter, p2pWorkflow } from './workflows/p2p';
+import { adjustmentRoutes } from './modules/inventory/adjustments';
+import { integrationRoutes, vendorWebhookRoute } from './modules/integrations/routes';
+import { VendorApi, createMockVendorApi } from './modules/integrations/vendorApi';
 import { scopePredicate } from './auth/security';
 
-export interface AppDeps { fin?: FinanceClient; exporter?: Exporter }
+export interface AppDeps { fin?: FinanceClient; exporter?: Exporter; vendorApi?: VendorApi }
 
 export function createApp(pool: Pool, deps: AppDeps = {}) {
   const fin = deps.fin ?? createFinanceClient();
@@ -19,7 +22,8 @@ export function createApp(pool: Pool, deps: AppDeps = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.use(requestId);
-  app.use(express.json({ limit: '1mb' }));
+  // keep the raw body: webhook signatures are computed over the exact bytes received
+  app.use(express.json({ limit: '4mb', verify: (req, _res, buf) => { (req as any).rawBody = buf; } }));
   app.use((_req, res, next) => { res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('Cache-Control', 'no-store'); next(); });
 
   app.get('/health', (_req, res) => res.json({ status: 'ok' }));
@@ -42,10 +46,13 @@ export function createApp(pool: Pool, deps: AppDeps = {}) {
 
   const v1 = express.Router();
   v1.use('/auth', authRoutes(pool));
+  v1.use('/integrations', vendorWebhookRoute(pool));   // HMAC-authenticated, before the JWT gate
   const secured = express.Router();
   secured.use(authenticate(pool));
   secured.use('/procurement', procurementRoutes(pool));
   secured.use('/sales', salesRoutes(pool));
+  secured.use('/inventory/adjustments', adjustmentRoutes(pool));
+  secured.use('/integrations', integrationRoutes(pool, fin, deps.vendorApi ?? createMockVendorApi()));
 
   secured.get('/inventory/stock-levels', wrap(async (req, res) => {
     const sp = scopePredicate(req.principal, 'inventory:read', { branch: 'w.branch_id', wh: 'w.id' }, 2);
