@@ -54,6 +54,10 @@ export const hasModule = (p: Principal, perm: string) => p.scopes.some((s) => s.
 export function require(p: Principal, perm: string, r: Resource = {}) {
   if (!can(p, perm, r)) throw new AppError(403, 'FORBIDDEN', 'You do not have permission for this action or resource');
 }
+/** Module-level gate: the user holds `perm` in at least one scope. Row/resource visibility is enforced separately by scope predicates or `require(..., resource)`. */
+export function needModule(p: Principal, perm: string) {
+  if (!hasModule(p, perm)) throw new AppError(403, 'FORBIDDEN', 'You do not have permission for this action or resource');
+}
 export function permissionList(p: Principal) { return [...new Set(p.scopes.flatMap((s) => s.perms))].sort(); }
 
 /** Highest approval limit among scopes that grant approvals:decide and cover the resource (null = none). */

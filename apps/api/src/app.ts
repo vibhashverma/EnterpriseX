@@ -1,13 +1,21 @@
 import express from 'express';
 import type { Pool } from 'pg';
 import { authenticate, errorHandler, pageParams, requestId, wrap } from './middleware/http';
-import { require as need } from './auth/security';
+import { needModule } from './auth/security';
 import { authRoutes } from './modules/auth/routes';
 import { procurementRoutes } from './modules/procurement/routes';
 import { salesRoutes } from './modules/sales/routes';
+import { financeRoutes } from './modules/finance/routes';
+import { adminRoutes } from './modules/admin/routes';
+import { createFinanceClient, FinanceClient } from './integrations/financeClient';
+import { Exporter, p2pWorkflow } from './workflows/p2p';
 import { scopePredicate } from './auth/security';
 
-export function createApp(pool: Pool) {
+export interface AppDeps { fin?: FinanceClient; exporter?: Exporter }
+
+export function createApp(pool: Pool, deps: AppDeps = {}) {
+  const fin = deps.fin ?? createFinanceClient();
+  const exporter: Exporter = deps.exporter ?? { async send() { /* bank export is a labelled MOCK: nothing leaves the system */ } };
   const app = express();
   app.disable('x-powered-by');
   app.use(requestId);
@@ -18,6 +26,18 @@ export function createApp(pool: Pool) {
   app.get('/ready', wrap(async (_req, res) => {
     try { await pool.query('SELECT 1'); res.json({ status: 'ready', db: 'up' }); }
     catch { res.status(503).json({ status: 'not_ready', db: 'down' }); }
+  }));
+
+  // Prometheus-style gauges for stuck workflows, dead jobs and outbox lag. Guarded by the service token.
+  app.get('/metrics', wrap(async (req, res) => {
+    if (req.header('x-service-token') !== (process.env.SERVICE_TOKEN ?? 'change-me-service-to-service-token')) return void res.status(401).json({ error: { code: 'UNAUTHENTICATED', message: 'Service token required' } });
+    const m = (await pool.query(`SELECT (SELECT count(*) FROM platform.workflows WHERE state='stuck') stuck, (SELECT count(*) FROM platform.workflows WHERE state IN ('running','compensating')) active,
+      (SELECT count(*) FROM platform.jobs WHERE status='dead') dead, (SELECT count(*) FROM platform.outbox_events WHERE dispatched_at IS NULL) outbox,
+      (SELECT coalesce(extract(epoch FROM now() - min(created_at)),0) FROM platform.outbox_events WHERE dispatched_at IS NULL) outbox_lag,
+      (SELECT count(*) FROM procurement.vendor_invoices WHERE status='match_exception') exceptions`)).rows[0];
+    const body = Object.entries({ erp_workflows_stuck: m.stuck, erp_workflows_active: m.active, erp_jobs_dead: m.dead, erp_outbox_pending: m.outbox, erp_outbox_lag_seconds: Math.round(Number(m.outbox_lag)), erp_invoice_match_exceptions: m.exceptions })
+      .map(([k, v]) => ['# TYPE ' + k + ' gauge', k + ' ' + v].join(String.fromCharCode(10))).join(String.fromCharCode(10));
+    res.type('text/plain').send(body + String.fromCharCode(10));
   }));
 
   const v1 = express.Router();
@@ -47,13 +67,13 @@ export function createApp(pool: Pool) {
   }));
 
   secured.get('/finance/trial-balance', wrap(async (req, res) => {
-    need(req.principal, 'finance:read');
+    needModule(req.principal, 'finance:read');
     const rows = (await pool.query('SELECT code, name, type, debit::text, credit::text, balance::text FROM finance.account_balances WHERE org_id=$1 ORDER BY code', [req.principal.orgId])).rows;
     const t = (await pool.query('SELECT coalesce(sum(debit),0)::text d, coalesce(sum(credit),0)::text c FROM finance.account_balances WHERE org_id=$1', [req.principal.orgId])).rows[0];
     res.json({ data: rows, totals: { debit: t.d, credit: t.c, balanced: t.d === t.c } });
   }));
   secured.get('/finance/journal-entries', wrap(async (req, res) => {
-    need(req.principal, 'finance:read');
+    needModule(req.principal, 'finance:read');
     const { limit, offset } = pageParams(req.query);
     const rows = (await pool.query(
       `SELECT e.id, e.number, e.entry_date, e.description, e.source_type, e.source_id, e.reversed_by_id,
@@ -61,6 +81,8 @@ export function createApp(pool: Pool) {
          FROM finance.journal_entries e WHERE e.org_id=$1 AND e.status='posted' ORDER BY e.posted_at DESC LIMIT $2 OFFSET $3`, [req.principal.orgId, limit, offset])).rows;
     res.json({ data: rows, page: { limit, offset } });
   }));
+  secured.use('/finance', financeRoutes(pool, fin));
+  secured.use('/admin', adminRoutes(pool, { purchase_to_pay: p2pWorkflow(pool, exporter) }));
   v1.use(secured);
   app.use('/api/v1', v1);
   app.use((req, res) => res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found', requestId: req.id } }));

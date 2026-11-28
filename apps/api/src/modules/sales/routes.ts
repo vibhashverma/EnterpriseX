@@ -3,7 +3,7 @@ import type { Pool } from 'pg';
 import { z } from 'zod';
 import { AppError, audit, tx } from '../../db/pool';
 import { decimal, isoDate, pageParams, parse, positive, uuid, wrap } from '../../middleware/http';
-import { can, require as need, scopePredicate } from '../../auth/security';
+import { can, require as need, needModule, scopePredicate } from '../../auth/security';
 import { cancelSalesOrder, confirmSalesOrder, invoiceOrder, receivePayment, shipOrder } from './service';
 
 const idem = z.string().regex(/^[\w-]{8,100}$/).optional();
@@ -13,12 +13,12 @@ export function salesRoutes(pool: Pool) {
   const ctx = (req: import('express').Request) => ({ orgId: req.principal.orgId, userId: req.principal.id, requestId: req.id });
 
   r.get('/customers', wrap(async (req, res) => {
-    need(req.principal, 'sales:read');
+    needModule(req.principal, 'sales:read');
     const { limit, offset } = pageParams(req.query);
     res.json({ data: (await pool.query('SELECT id, code, name, email, credit_limit::text, active FROM sales.customers WHERE org_id=$1 ORDER BY code LIMIT $2 OFFSET $3', [req.principal.orgId, limit, offset])).rows, page: { limit, offset } });
   }));
   r.post('/customers', wrap(async (req, res) => {
-    need(req.principal, 'sales:write');
+    needModule(req.principal, 'sales:write');
     const b = parse(z.object({ code: z.string().min(1).max(20), name: z.string().min(1).max(200), email: z.string().email().optional(), creditLimit: decimal().default('0') }), req.body);
     res.status(201).json(await tx(pool, async (c) => {
       const row = (await c.query('INSERT INTO sales.customers (org_id,code,name,email,credit_limit) VALUES ($1,$2,$3,$4,$5) RETURNING id, code, name', [req.principal.orgId, b.code, b.name, b.email ?? null, b.creditLimit])).rows[0];
@@ -88,7 +88,7 @@ export function salesRoutes(pool: Pool) {
     res.status(201).json(await tx(pool, (c) => invoiceOrder(c, ctx(req), { soId: id, ...b })));
   }));
   r.post('/customer-receipts', wrap(async (req, res) => {
-    need(req.principal, 'finance:post');
+    needModule(req.principal, 'finance:post');
     const b = parse(z.object({ customerId: uuid, date: isoDate, allocations: z.array(z.object({ invoiceId: uuid, amount: positive() })).min(1).max(50) }), req.body);
     const out = await tx(pool, (c) => receivePayment(c, ctx(req), { ...b, idempotencyKey: parse(idem, req.header('idempotency-key')) }));
     res.status(out.replayed ? 200 : 201).json(out);

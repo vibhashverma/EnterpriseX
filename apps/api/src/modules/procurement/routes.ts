@@ -3,7 +3,7 @@ import type { Pool } from 'pg';
 import { z } from 'zod';
 import { AppError, audit, tx } from '../../db/pool';
 import { decimal, isoDate, pageParams, parse, positive, uuid, wrap } from '../../middleware/http';
-import { can, require as need, scopePredicate } from '../../auth/security';
+import { can, require as need, needModule, scopePredicate } from '../../auth/security';
 import { payVendor, receiveGoods, recordVendorInvoice, reverseReceipt } from './service';
 import { decideApproval, submitPo } from '../approvals/service';
 
@@ -13,7 +13,7 @@ export function procurementRoutes(pool: Pool) {
   const r = Router();
 
   r.get('/vendors', wrap(async (req, res) => {
-    need(req.principal, 'procurement:read');
+    needModule(req.principal, 'procurement:read');
     const { limit, offset } = pageParams(req.query);
     const q = req.query.q ? `%${String(req.query.q).slice(0, 50)}%` : '%';
     const rows = (await pool.query('SELECT id, code, name, email, payment_terms_days, active FROM procurement.vendors WHERE org_id=$1 AND (name ILIKE $2 OR code ILIKE $2) ORDER BY code LIMIT $3 OFFSET $4', [req.principal.orgId, q, limit, offset])).rows;
@@ -21,7 +21,7 @@ export function procurementRoutes(pool: Pool) {
   }));
 
   r.post('/vendors', wrap(async (req, res) => {
-    need(req.principal, 'procurement:write');
+    needModule(req.principal, 'procurement:write');
     const b = parse(z.object({ code: z.string().min(1).max(20), name: z.string().min(1).max(200), email: z.string().email().optional(), paymentTermsDays: z.number().int().min(0).max(365).default(30) }), req.body);
     const v = await tx(pool, async (c) => {
       const row = (await c.query('INSERT INTO procurement.vendors (org_id,code,name,email,payment_terms_days,created_by) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id, code, name', [req.principal.orgId, b.code, b.name, b.email ?? null, b.paymentTermsDays, req.principal.id])).rows[0];
@@ -130,7 +130,7 @@ export function procurementRoutes(pool: Pool) {
   }));
 
   r.post('/vendor-payments', wrap(async (req, res) => {
-    need(req.principal, 'procurement:pay');
+    needModule(req.principal, 'procurement:pay');
     const b = parse(z.object({ vendorId: uuid, date: isoDate, allocations: z.array(z.object({ invoiceId: uuid, amount: positive() })).min(1).max(50) }), req.body);
     const key = parse(idem, req.header('idempotency-key'));
     const out = await tx(pool, async (c) => {
@@ -145,7 +145,7 @@ export function procurementRoutes(pool: Pool) {
   }));
 
   r.get('/vendor-invoices', wrap(async (req, res) => {
-    need(req.principal, 'procurement:read');
+    needModule(req.principal, 'procurement:read');
     const { limit, offset } = pageParams(req.query);
     const sp = scopePredicate(req.principal, 'procurement:read', { branch: 'po.branch_id', dept: 'po.department_id' }, 4);
     const rows = (await pool.query(
