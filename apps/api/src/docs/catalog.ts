@@ -28,6 +28,8 @@ export const CATALOG: Record<string, Doc> = {
   'POST /api/v1/auth/logout': { tag: 'Auth', summary: 'Revoke the refresh-token family and clear the cookie', auth: 'none', status: 204 },
   'GET /api/v1/auth/me': { tag: 'Auth', summary: 'Current user, permissions and scopes (drives permission-aware UI)', response: { id: '…', email: 'proc@acme.test', permissions: ['procurement:read'], scopes: [{ role: 'procurement_officer', branchId: '…', approvalLimit: null }] } },
 
+  'GET /api/v1/lookups': { tag: 'Platform', summary: 'Reference data for forms: branches, departments, warehouses, items, tax codes (any authenticated user)', response: { branches: [], departments: [], warehouses: [], items: [], taxCodes: [] } },
+
   // ---- procurement ----
   'GET /api/v1/procurement/vendors': { tag: 'Procurement', summary: 'List vendors (bank details are never returned)', perm: 'procurement:read', list: true, query: { q: 'name/code search' } },
   'POST /api/v1/procurement/vendors': { tag: 'Procurement', summary: 'Create a vendor', perm: 'procurement:write', status: 201, request: { code: 'V200', name: 'Acme Parts (Synthetic)', email: 'ap@acme-parts.test', paymentTermsDays: 30 }, errors: [409], notes: 'The creator can never pay this vendor (segregation of duties).' },
@@ -41,12 +43,15 @@ export const CATALOG: Record<string, Doc> = {
   'POST /api/v1/procurement/receipts/:id/reverse': { tag: 'Procurement', summary: 'Reverse a receipt (compensation; nothing is deleted)', perm: 'inventory:write', request: { date: DATE, reason: 'wrong goods delivered' }, posting: 'Reversing stock movement at original cost; reversing journal (Dr GRNI / Cr Inventory).', transition: 'receipt posted → reversed', errors: [404, 409], notes: 'Blocked (422) once the goods have been invoiced.' },
   'GET /api/v1/procurement/vendor-invoices': { tag: 'Procurement', summary: 'List vendor invoices in scope', perm: 'procurement:read', list: true },
   'POST /api/v1/procurement/vendor-invoices': { tag: 'Procurement', summary: 'Record a vendor invoice with three-way match (PO ↔ receipt ↔ invoice)', perm: 'procurement:write', status: 201, request: { poId: PO, vendorInvoiceNo: 'GLX-1001', invoiceDate: DATE, lines: [{ poLineId: '…', qty: '60', unitPrice: '10.00' }] }, response: { invoiceId: '…', number: 'VI-000001', status: 'posted', total: '660.0000' }, transition: '∅ → posted | match_exception (202)', posting: 'Matched: Dr GRNI (at PO price) + Dr Input tax + Dr/Cr Purchase price variance / Cr Accounts payable. Exception: stored, no journal, quantities not consumed.', errors: [404, 409], notes: 'Duplicate (vendor, invoice number) → 409 DUPLICATE_INVOICE, also under parallel submission.' },
+  'GET /api/v1/procurement/vendor-payments': { tag: 'Procurement', summary: 'Vendor payments in scope', perm: 'procurement:read', list: true },
   'POST /api/v1/procurement/vendor-payments': { tag: 'Procurement', summary: 'Pay vendor invoices', perm: 'procurement:pay', status: 201, idempotent: true, request: { vendorId: '…', date: '2026-11-20', allocations: [{ invoiceId: '…', amount: '660' }] }, transition: 'invoice posted → partially_paid → paid', posting: 'Journal: Dr Accounts payable / Cr Bank.', errors: [404, 409], notes: 'Segregation of duties: creator of the vendor, PO or invoice cannot pay (403). Amount above balance → 422.' },
 
   // ---- sales ----
   'GET /api/v1/sales/customers': { tag: 'Sales', summary: 'List customers', perm: 'sales:read', list: true },
   'POST /api/v1/sales/customers': { tag: 'Sales', summary: 'Create a customer', perm: 'sales:write', status: 201, request: { code: 'C200', name: 'Initech (Synthetic)', creditLimit: '50000' }, errors: [409] },
   'POST /api/v1/sales/orders': { tag: 'Sales', summary: 'Create a draft sales order', perm: 'sales:write', status: 201, request: { customerId: '…', branchId: '…', departmentId: '…', warehouseId: '…', lines: [{ itemId: '…', qty: '10', unitPrice: '20', taxCodeId: '…' }] }, transition: '∅ → draft' },
+  'GET /api/v1/sales/invoices': { tag: 'Sales', summary: 'Customer invoices in scope', perm: 'sales:read', list: true },
+  'GET /api/v1/sales/customer-receipts': { tag: 'Sales', summary: 'Customer receipts in scope', perm: 'sales:read', list: true },
   'GET /api/v1/sales/orders': { tag: 'Sales', summary: 'List sales orders in scope', perm: 'sales:read', list: true },
   'GET /api/v1/sales/orders/:id': { tag: 'Sales', summary: 'Sales order with lines', perm: 'sales:read', errors: [404] },
   'POST /api/v1/sales/orders/:id/confirm': { tag: 'Sales', summary: 'Confirm and reserve stock (all-or-nothing)', perm: 'sales:write', transition: 'draft → confirmed', posting: 'Stock reservation per line (no ledger entry). Insufficient availability → 409 INSUFFICIENT_STOCK.', errors: [404, 409] },

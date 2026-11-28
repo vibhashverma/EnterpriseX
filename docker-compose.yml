@@ -69,13 +69,11 @@ services:
     networks: [internal]
     stop_grace_period: 30s
 
-  web:                                                    # Next.js UI (added with the frontend)
-    build: { context: ., dockerfile: apps/web/Dockerfile }
+  web:                                                    # Next.js UI
     restart: unless-stopped
-    environment: { API_INTERNAL_URL: "http://api:4100" }
+    build: { context: ., dockerfile: apps/web/Dockerfile, args: { API_INTERNAL_URL: "http://api:4100" } }
     depends_on: { api: { condition: service_healthy } }
     networks: [internal]
-    profiles: ["web"]
 
   proxy:                                                  # TLS terminates here (Caddy obtains certificates automatically for a real domain)
     image: caddy:2

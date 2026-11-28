@@ -88,6 +88,18 @@ export function createApp(pool: Pool, deps: AppDeps = {}) {
          FROM finance.journal_entries e WHERE e.org_id=$1 AND e.status='posted' ORDER BY e.posted_at DESC LIMIT $2 OFFSET $3`, [req.principal.orgId, limit, offset])).rows;
     res.json({ data: rows, page: { limit, offset } });
   }));
+  // Reference data for forms/filters (non-sensitive, org-scoped). Authorization of the *documents* created from it is still enforced per request.
+  secured.get('/lookups', wrap(async (req, res) => {
+    const org = req.principal.orgId;
+    const [branches, departments, warehouses, items, taxCodes] = await Promise.all([
+      pool.query('SELECT id, code, name FROM platform.branches WHERE org_id=$1 ORDER BY code', [org]),
+      pool.query('SELECT d.id, d.branch_id, d.code, d.name FROM platform.departments d JOIN platform.branches b ON b.id=d.branch_id WHERE b.org_id=$1 ORDER BY d.code', [org]),
+      pool.query('SELECT w.id, w.branch_id, w.code, w.name FROM platform.warehouses w JOIN platform.branches b ON b.id=w.branch_id WHERE b.org_id=$1 ORDER BY w.code', [org]),
+      pool.query('SELECT id, sku, name, uom, standard_price::text FROM inventory.items WHERE org_id=$1 AND active ORDER BY sku', [org]),
+      pool.query('SELECT id, code, name, rate::text FROM finance.tax_codes WHERE org_id=$1 AND active ORDER BY code', [org]),
+    ]);
+    res.json({ branches: branches.rows, departments: departments.rows, warehouses: warehouses.rows, items: items.rows, taxCodes: taxCodes.rows });
+  }));
   secured.use('/finance', financeRoutes(pool, fin));
   secured.use('/admin', adminRoutes(pool, { purchase_to_pay: p2pWorkflow(pool, exporter) }));
   v1.use(secured);

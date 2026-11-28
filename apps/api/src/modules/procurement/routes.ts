@@ -61,8 +61,8 @@ export function procurementRoutes(pool: Pool) {
     const sp = scopePredicate(req.principal, 'procurement:read', { branch: 'po.branch_id', dept: 'po.department_id' }, 3);
     const status = req.query.status ? String(req.query.status) : null;
     const rows = (await pool.query(
-      `SELECT po.id, po.number, po.status, po.total::text, po.branch_id, po.department_id, po.warehouse_id, po.vendor_id, po.created_at, count(*) OVER()::int AS total_count
-         FROM procurement.purchase_orders po WHERE po.org_id=$1 AND ($2::text IS NULL OR po.status=$2) AND ${sp.sql}
+      `SELECT po.id, po.number, po.status, po.total::text, po.branch_id, po.department_id, po.warehouse_id, po.vendor_id, v.name AS vendor, po.created_at, count(*) OVER()::int AS total_count
+         FROM procurement.purchase_orders po JOIN procurement.vendors v ON v.id=po.vendor_id WHERE po.org_id=$1 AND ($2::text IS NULL OR po.status=$2) AND ${sp.sql}
         ORDER BY po.created_at DESC LIMIT $${3 + sp.params.length} OFFSET $${4 + sp.params.length}`,
       [req.principal.orgId, status, ...sp.params, limit, offset])).rows;
     res.json({ data: rows.map(({ total_count, ...r }) => r), page: { limit, offset, total: rows[0]?.total_count ?? 0 } });
@@ -149,9 +149,18 @@ export function procurementRoutes(pool: Pool) {
     const { limit, offset } = pageParams(req.query);
     const sp = scopePredicate(req.principal, 'procurement:read', { branch: 'po.branch_id', dept: 'po.department_id' }, 4);
     const rows = (await pool.query(
-      `SELECT i.id, i.number, i.vendor_invoice_no, i.status, i.total::text, i.amount_paid::text, i.due_date FROM procurement.vendor_invoices i JOIN procurement.purchase_orders po ON po.id=i.po_id
+      `SELECT i.id, i.number, i.vendor_invoice_no, i.status, i.total::text, i.amount_paid::text, i.due_date, i.vendor_id, v.name AS vendor, po.number AS po_number, i.po_id, (SELECT detail FROM procurement.invoice_matches m WHERE m.invoice_id=i.id ORDER BY m.created_at DESC LIMIT 1) AS match FROM procurement.vendor_invoices i JOIN procurement.purchase_orders po ON po.id=i.po_id JOIN procurement.vendors v ON v.id=i.vendor_id
         WHERE i.org_id=$1 AND ${sp.sql} ORDER BY i.created_at DESC LIMIT $2 OFFSET $3`, [req.principal.orgId, limit, offset, ...sp.params])).rows;
     res.json({ data: rows, page: { limit, offset } });
+  }));
+
+  r.get('/vendor-payments', wrap(async (req, res) => {
+    needModule(req.principal, 'procurement:read');
+    const { limit, offset } = pageParams(req.query);
+    const sp = scopePredicate(req.principal, 'procurement:read', { branch: 'po.branch_id', dept: 'po.department_id' }, 4);
+    res.json({ data: (await pool.query(`SELECT p.id, p.number, p.status, p.amount::text, p.payment_date, v.name AS vendor FROM procurement.vendor_payments p JOIN procurement.vendors v ON v.id=p.vendor_id
+      WHERE p.org_id=$1 AND EXISTS (SELECT 1 FROM procurement.vendor_payment_allocations a JOIN procurement.vendor_invoices i ON i.id=a.invoice_id JOIN procurement.purchase_orders po ON po.id=i.po_id WHERE a.payment_id=p.id AND ${sp.sql})
+      ORDER BY p.created_at DESC LIMIT $2 OFFSET $3`, [req.principal.orgId, limit, offset, ...sp.params])).rows, page: { limit, offset } });
   }));
   return r;
 }

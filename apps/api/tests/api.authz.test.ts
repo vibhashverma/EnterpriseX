@@ -182,12 +182,29 @@ describe('purchase-to-pay over HTTP', () => {
     expect(paid.status).toBe(201);
     expect((await request(app).post('/api/v1/procurement/vendor-payments').set(as('fin')).set('Idempotency-Key', 'pay-key-0001').send(payBody)).status).toBe(200);
   });
+  it('vendor payment and invoice lists expose names and match details to authorized users only', async () => {
+    const vp = await request(app).get('/api/v1/procurement/vendor-payments').set(as('fin'));
+    expect(vp.status).toBe(200); expect(vp.body.data[0]).toMatchObject({ vendor: expect.any(String), amount: '1100.0000' });
+    expect((await request(app).get('/api/v1/procurement/vendor-payments').set(as('sales'))).status).toBe(403);
+    const vi = await request(app).get('/api/v1/procurement/vendor-invoices').set(as('fin'));
+    expect(vi.body.data[0]).toMatchObject({ vendor: expect.any(String), po_number: expect.stringMatching(/^PO-/) }); expect(vi.body.data[0].match.exceptions).toEqual([]);
+    expect(JSON.stringify(vi.body)).not.toMatch(/bank_account/);
+  });
   it('trial balance balances and cross-module invariants hold after the whole flow', async () => {
     const tb = await request(app).get('/api/v1/finance/trial-balance').set(as('fin'));
     expect(tb.body.totals.balanced).toBe(true);
     expect(await assertInvariants(env.pool, env.s.org)).toEqual([]);
     const audit = await env.pool.query("SELECT count(*)::int n FROM platform.audit_logs WHERE action IN ('goods_receipt.post','vendor_invoice.post','vendor_payment.post','approval.approved')");
     expect(audit.rows[0].n).toBeGreaterThanOrEqual(4);
+  });
+});
+
+describe('lookups', () => {
+  it('requires authentication and returns org reference data without sensitive fields', async () => {
+    expect((await request(app).get('/api/v1/lookups')).status).toBe(401);
+    const r = await request(app).get('/api/v1/lookups').set(as('proc'));
+    expect(r.status).toBe(200); expect(r.body.branches.length).toBe(2); expect(r.body.items[0]).toHaveProperty('sku'); expect(r.body.taxCodes[0].rate).toBe('10.0000');
+    expect(JSON.stringify(r.body)).not.toMatch(/password|budget|credit_limit/);
   });
 });
 

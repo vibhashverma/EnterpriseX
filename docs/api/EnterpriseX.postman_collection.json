@@ -1649,6 +1649,118 @@
       ]
     },
     {
+      "name": "Platform",
+      "item": [
+        {
+          "name": "GET /lookups — Reference data for forms: branches, departments, warehouses, items, tax codes (any authenticated user)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/lookups",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "lookups"
+              ],
+              "query": []
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "GET /health — Liveness probe",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ],
+              "query": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "GET /metrics — Prometheus gauges: stuck workflows, dead jobs, outbox lag",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-service-token",
+                "value": "{{serviceToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/metrics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "metrics"
+              ],
+              "query": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "GET /ready — Readiness probe (checks the database)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ready",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ready"
+              ],
+              "query": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
       "name": "Approvals",
       "item": [
         {
@@ -1990,6 +2102,37 @@
           }
         },
         {
+          "name": "GET /procurement/vendor-payments — Vendor payments in scope",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/procurement/vendor-payments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "procurement",
+                "vendor-payments"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "25"
+                }
+              ]
+            },
+            "description": "Permission: procurement:read"
+          }
+        },
+        {
           "name": "POST /procurement/vendor-payments — Pay vendor invoices",
           "request": {
             "method": "POST",
@@ -2105,6 +2248,37 @@
       "name": "Sales",
       "item": [
         {
+          "name": "GET /sales/customer-receipts — Customer receipts in scope",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sales/customer-receipts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sales",
+                "customer-receipts"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "25"
+                }
+              ]
+            },
+            "description": "Permission: sales:read"
+          }
+        },
+        {
           "name": "POST /sales/customer-receipts — Receive customer payment",
           "request": {
             "method": "POST",
@@ -2207,6 +2381,37 @@
               }
             },
             "description": "Permission: sales:write"
+          }
+        },
+        {
+          "name": "GET /sales/invoices — Customer invoices in scope",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sales/invoices",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sales",
+                "invoices"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "25"
+                }
+              ]
+            },
+            "description": "Permission: sales:read"
           }
         },
         {
@@ -2434,93 +2639,6 @@
               }
             },
             "description": "Permission: sales:write\nTransition: ∅ → draft"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Platform",
-      "item": [
-        {
-          "name": "GET /health — Liveness probe",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/health",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "health"
-              ],
-              "query": []
-            },
-            "auth": {
-              "type": "noauth"
-            },
-            "description": ""
-          }
-        },
-        {
-          "name": "GET /metrics — Prometheus gauges: stuck workflows, dead jobs, outbox lag",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "x-service-token",
-                "value": "{{serviceToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/metrics",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "metrics"
-              ],
-              "query": []
-            },
-            "auth": {
-              "type": "noauth"
-            },
-            "description": ""
-          }
-        },
-        {
-          "name": "GET /ready — Readiness probe (checks the database)",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/ready",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "ready"
-              ],
-              "query": []
-            },
-            "auth": {
-              "type": "noauth"
-            },
-            "description": ""
           }
         }
       ]

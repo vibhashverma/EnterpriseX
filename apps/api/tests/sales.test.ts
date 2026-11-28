@@ -101,4 +101,14 @@ describe('order-to-cash', () => {
     expect(r.status).toBe(200); expect(r.body.data.some((m: { movement_type: string }) => m.movement_type === 'shipment')).toBe(true);
     expect((await request(app).get('/api/v1/inventory/stock-ledger').set(as('fin'))).status).toBe(200);
   });
+
+  it('invoice and receipt lists are scoped and permission-checked', async () => {
+    const inv = await request(app).get('/api/v1/sales/invoices').set(as('fin'));
+    expect(inv.status).toBe(200); expect(inv.body.data.length).toBeGreaterThan(0); expect(inv.body.data[0]).toMatchObject({ customer: expect.any(String), order_number: expect.stringMatching(/^SO-/) });
+    expect((await request(app).get('/api/v1/sales/invoices').set(as('sales'))).status).toBe(200);
+    expect((await request(app).get('/api/v1/sales/invoices').set(as('proc'))).status).toBe(403);
+    const rc = await request(app).get('/api/v1/sales/customer-receipts').set(as('fin'));
+    expect(rc.status).toBe(200); expect(rc.body.data.length).toBeGreaterThan(0); expect(rc.body.data[0].amount).toBe('220.0000');
+    expect((await request(app).get('/api/v1/sales/customer-receipts').set(as('wh'))).status).toBe(403);
+  });
 });

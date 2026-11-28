@@ -1,7 +1,7 @@
 {
   "name": "enterprisex",
   "private": true,
-  "workspaces": ["apps/api"],
+  "workspaces": ["apps/api", "apps/web"],
   "scripts": {
     "migrate": "npm -w apps/api run migrate",
     "test:api": "npm -w apps/api test"

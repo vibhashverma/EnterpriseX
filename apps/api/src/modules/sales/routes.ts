@@ -93,5 +93,22 @@ export function salesRoutes(pool: Pool) {
     const out = await tx(pool, (c) => receivePayment(c, ctx(req), { ...b, idempotencyKey: parse(idem, req.header('idempotency-key')) }));
     res.status(out.replayed ? 200 : 201).json(out);
   }));
+
+  r.get('/invoices', wrap(async (req, res) => {
+    needModule(req.principal, 'sales:read');
+    const { limit, offset } = pageParams(req.query);
+    const sp = scopePredicate(req.principal, 'sales:read', { branch: 'so.branch_id', dept: 'so.department_id', wh: 'so.warehouse_id' }, 4);
+    res.json({ data: (await pool.query(`SELECT i.id, i.number, i.status, i.total::text, i.amount_paid::text, i.due_date, i.customer_id, c.name AS customer, so.number AS order_number, i.so_id
+      FROM sales.customer_invoices i JOIN sales.sales_orders so ON so.id=i.so_id JOIN sales.customers c ON c.id=i.customer_id
+      WHERE i.org_id=$1 AND ${sp.sql} ORDER BY i.created_at DESC LIMIT $2 OFFSET $3`, [req.principal.orgId, limit, offset, ...sp.params])).rows, page: { limit, offset } });
+  }));
+  r.get('/customer-receipts', wrap(async (req, res) => {
+    needModule(req.principal, 'sales:read');
+    const { limit, offset } = pageParams(req.query);
+    const sp = scopePredicate(req.principal, 'sales:read', { branch: 'so.branch_id', dept: 'so.department_id', wh: 'so.warehouse_id' }, 4);
+    res.json({ data: (await pool.query(`SELECT cr.id, cr.number, cr.status, cr.amount::text, cr.receipt_date, c.name AS customer FROM sales.customer_receipts cr JOIN sales.customers c ON c.id=cr.customer_id
+      WHERE cr.org_id=$1 AND EXISTS (SELECT 1 FROM sales.customer_receipt_allocations a JOIN sales.customer_invoices i ON i.id=a.invoice_id JOIN sales.sales_orders so ON so.id=i.so_id WHERE a.receipt_id=cr.id AND ${sp.sql})
+      ORDER BY cr.created_at DESC LIMIT $2 OFFSET $3`, [req.principal.orgId, limit, offset, ...sp.params])).rows, page: { limit, offset } });
+  }));
   return r;
 }

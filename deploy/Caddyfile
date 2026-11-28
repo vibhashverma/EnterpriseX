@@ -16,6 +16,6 @@
 		reverse_proxy api:4100
 	}
 	handle {
-		reverse_proxy web:3100
+		reverse_proxy web:3310
 	}
 }

@@ -31,6 +31,9 @@
       "name": "Inventory"
     },
     {
+      "name": "Platform"
+    },
+    {
       "name": "Approvals"
     },
     {
@@ -38,9 +41,6 @@
     },
     {
       "name": "Sales"
-    },
-    {
-      "name": "Platform"
     }
   ],
   "paths": {
@@ -3762,6 +3762,56 @@
         "x-permission": "inventory:read"
       }
     },
+    "/api/v1/lookups": {
+      "get": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Reference data for forms: branches, departments, warehouses, items, tax codes (any authenticated user)",
+        "operationId": "getApiV1Lookups",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "branches": [],
+                  "departments": [],
+                  "warehouses": [],
+                  "items": [],
+                  "taxCodes": []
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated / invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error (no internals exposed)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/procurement/approvals/{id}/decide": {
       "post": {
         "tags": [
@@ -4683,6 +4733,76 @@
       }
     },
     "/api/v1/procurement/vendor-payments": {
+      "get": {
+        "tags": [
+          "Procurement"
+        ],
+        "summary": "Vendor payments in scope",
+        "description": "**Permission:** `procurement:read` (scope rules apply: branch / department / warehouse).",
+        "operationId": "getApiV1ProcurementVendorPayments",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Unauthenticated / invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing permission, out of scope, approval limit, segregation of duties",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error (no internals exposed)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "procurement:read"
+      },
       "post": {
         "tags": [
           "Procurement"
@@ -4962,6 +5082,76 @@
       }
     },
     "/api/v1/sales/customer-receipts": {
+      "get": {
+        "tags": [
+          "Sales"
+        ],
+        "summary": "Customer receipts in scope",
+        "description": "**Permission:** `sales:read` (scope rules apply: branch / department / warehouse).",
+        "operationId": "getApiV1SalesCustomerReceipts",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Unauthenticated / invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing permission, out of scope, approval limit, segregation of duties",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error (no internals exposed)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "sales:read"
+      },
       "post": {
         "tags": [
           "Sales"
@@ -5229,6 +5419,78 @@
           }
         },
         "x-permission": "sales:write"
+      }
+    },
+    "/api/v1/sales/invoices": {
+      "get": {
+        "tags": [
+          "Sales"
+        ],
+        "summary": "Customer invoices in scope",
+        "description": "**Permission:** `sales:read` (scope rules apply: branch / department / warehouse).",
+        "operationId": "getApiV1SalesInvoices",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Unauthenticated / invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing permission, out of scope, approval limit, segregation of duties",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error (no internals exposed)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "sales:read"
       }
     },
     "/api/v1/sales/orders/{id}/cancel": {

@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+:root { color-scheme: light; }
+body { @apply bg-slate-50 text-slate-900 antialiased; }
+/* visible keyboard focus everywhere */
+:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.skip-link { @apply absolute -top-10 left-2 z-50 rounded bg-blue-700 px-3 py-2 text-white focus:top-2; }
+table { @apply w-full border-collapse text-sm; }
+th { @apply bg-slate-100 px-3 py-2 text-left font-semibold text-slate-700; }
+td { @apply border-t border-slate-200 px-3 py-2 align-top; }
+.num { @apply text-right tabular-nums; }
