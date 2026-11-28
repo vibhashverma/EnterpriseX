@@ -1,10 +1,8 @@
-Frontend test evidence - captured from real runs on 2026-11-28/29
+Frontend test evidence - captured from real runs
 
-1) Unit + component tests (vitest, React Testing Library, jsdom):  3 files, 30 tests passed
-   - permission-aware navigation per role, route guard, exact decimal arithmetic, form schemas, safe error messages
-   - token-refresh client (single-flight refresh, retry once, no loop), login validation and failure paths, accessible states
-2) End-to-end (Playwright + Chromium, real Next.js -> Express -> FastAPI -> PostgreSQL, fresh synthetic DB each run):  9 tests passed
-   login errors + role navigation | session survives reload | purchase-to-pay incl. match exception + duplicate invoice |
-   approval limit escalation | order-to-cash (sales -> warehouse -> finance) | closed-period block | reports scope + checksum |
-   admin monitor/audit | accessibility + mobile
-Screenshots: evidence/screenshots (24 files, captured after data loaded)
+1) Unit + component tests (vitest, React Testing Library, jsdom): 3 files, 30 tests passed  (see vitest-output.txt)
+   permission-aware navigation per role, route guard, exact decimal arithmetic, form schemas, safe error messages,
+   token-refresh client (single-flight, retry once, no loop), login validation and failure paths, accessible states
+2) End-to-end (Playwright + Chromium, real Next.js -> Express -> FastAPI -> PostgreSQL, fresh synthetic DB each run): 10 tests passed
+   (see ../assessment-12-e2e/playwright-e2e-results.txt)
+Screenshots: ../screenshots (26 files, captured after data loaded)

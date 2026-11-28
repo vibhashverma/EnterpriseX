@@ -1,10 +1,10 @@
  RUN  v2.1.9 C:/Users/hp/Desktop/EnterpriseX/apps/api
- ✓ tests/incidents.test.ts (5 tests) 39429ms
-   ✓ INC-001 ledger imbalance > is detected, diagnosed, repaired by an audited correction, and cannot recur 770ms
-   ✓ INC-002 duplicate invoice posting > is detected by the duplicate check (AP ties out, so only I8 sees it), reversed, and cannot recur 1309ms
-   ✓ INC-003 incorrect stock valuation > a silent costing error is found by the weighted-average replay, corrected by a linked revaluation, and the trigger keeps valuation honest 324ms
-   ✓ INC-004 partial workflow completion > a worker crash between stages is visible, resumed by the watchdog without duplicating anything 908ms
+ ✓ tests/incidents.test.ts (5 tests) 39438ms
+   ✓ INC-001 ledger imbalance > is detected, diagnosed, repaired by an audited correction, and cannot recur 1082ms
+   ✓ INC-002 duplicate invoice posting > is detected by the duplicate check (AP ties out, so only I8 sees it), reversed, and cannot recur 1268ms
+   ✓ INC-003 incorrect stock valuation > a silent costing error is found by the weighted-average replay, corrected by a linked revaluation, and the trigger keeps valuation honest 365ms
+   ✓ INC-004 partial workflow completion > a worker crash between stages is visible, resumed by the watchdog without duplicating anything 771ms
  Test Files  1 passed (1)
       Tests  5 passed (5)
-   Start at  00:22:30
-   Duration  41.91s (transform 687ms, setup 0ms, collect 1.65s, tests 39.43s, environment 0ms, prepare 291ms)
+   Start at  00:50:35
+   Duration  43.45s (transform 830ms, setup 0ms, collect 3.25s, tests 39.44s, environment 0ms, prepare 258ms)

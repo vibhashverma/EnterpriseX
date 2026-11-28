@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { post, qs, useAction, useApi } from '@/lib/hooks';
+import { post, qs, useAction, useApi, useLookups } from '@/lib/hooks';
 import { fmtMoney } from '@/lib/format';
 import { Button, Card, DataTable, Field, KPI, Pager, QueryView, SelectInput, StatusBadge, TabPanel, Tabs, TextInput } from '@/components/ui';
 
@@ -24,6 +24,28 @@ function Overview() {
       <QueryView q={q}>{(o) => <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"><KPI label="Stuck workflows" value={o.stuck_workflows} hint="Need a human decision" /><KPI label="Active workflows" value={o.active_workflows} /><KPI label="Dead jobs" value={o.dead_jobs} hint="Retries exhausted" /><KPI label="Queued jobs" value={o.queued_jobs} /><KPI label="Outbox pending" value={o.outbox_pending} /><KPI label="Active users" value={o.active_users} /><KPI label="Invoice match exceptions" value={o.match_exceptions} /></div>}</QueryView>
       <Integrity />
     </div>
+  );
+}
+
+function Organization() {
+  const q = useLookups();
+  return (
+    <Card title="Organization structure: branches, departments, warehouses">
+      <QueryView q={q}>{(d) => (
+        <div className="grid gap-4 md:grid-cols-2">
+          {d.branches.map((b) => (
+            <section key={b.id} aria-label={`Branch ${b.code}`} className="rounded-md border border-slate-200 p-3">
+              <h3 className="font-semibold">{b.code} — {b.name}</h3>
+              <p className="mt-2 text-xs uppercase tracking-wide text-slate-500">Departments</p>
+              <ul className="text-sm">{d.departments.filter((x) => x.branch_id === b.id).map((x) => <li key={x.id}>{x.code} — {x.name}</li>)}</ul>
+              <p className="mt-2 text-xs uppercase tracking-wide text-slate-500">Warehouses</p>
+              <ul className="text-sm">{d.warehouses.filter((x) => x.branch_id === b.id).map((x) => <li key={x.id}>{x.code} — {x.name}</li>)}</ul>
+            </section>
+          ))}
+        </div>
+      )}</QueryView>
+      <p className="mt-3 text-xs text-slate-500">Access is granted per role at organization, branch, department, warehouse and module level (see Users &amp; limits). Editing the structure is not implemented in this version.</p>
+    </Card>
   );
 }
 
@@ -74,7 +96,7 @@ export default function AdminPage() {
   const [tab, setTab] = useState('ov');
   return (
     <div><h1 className="mb-3 text-2xl font-bold">Administration</h1>
-      <Tabs value={tab} onChange={setTab} tabs={[{ id: 'ov', label: 'System overview' }, { id: 'wf', label: 'Workflow monitor' }, { id: 'jobs', label: 'Jobs' }, { id: 'users', label: 'Users & limits' }, { id: 'audit', label: 'Audit trail' }, { id: 'int', label: 'Integrations' }]} />
-      <TabPanel id="ov" value={tab}><Overview /></TabPanel><TabPanel id="wf" value={tab}><Workflows /></TabPanel><TabPanel id="jobs" value={tab}><Jobs /></TabPanel><TabPanel id="users" value={tab}><Users /></TabPanel><TabPanel id="audit" value={tab}><Audit /></TabPanel><TabPanel id="int" value={tab}><Integrations /></TabPanel></div>
+      <Tabs value={tab} onChange={setTab} tabs={[{ id: 'ov', label: 'System overview' }, { id: 'wf', label: 'Workflow monitor' }, { id: 'jobs', label: 'Jobs' }, { id: 'org', label: 'Organization' }, { id: 'users', label: 'Users & limits' }, { id: 'audit', label: 'Audit trail' }, { id: 'int', label: 'Integrations' }]} />
+      <TabPanel id="ov" value={tab}><Overview /></TabPanel><TabPanel id="wf" value={tab}><Workflows /></TabPanel><TabPanel id="jobs" value={tab}><Jobs /></TabPanel><TabPanel id="org" value={tab}><Organization /></TabPanel><TabPanel id="users" value={tab}><Users /></TabPanel><TabPanel id="audit" value={tab}><Audit /></TabPanel><TabPanel id="int" value={tab}><Integrations /></TabPanel></div>
   );
 }

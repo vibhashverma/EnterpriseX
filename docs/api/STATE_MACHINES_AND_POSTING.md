@@ -2,6 +2,23 @@
 
 Generated from `apps/api/src/docs/catalog.ts` by `npm run docs:api`. Do not edit by hand.
 
+## Requisition
+
+```mermaid
+stateDiagram-v2
+  draft --> submitted: submit (creates approval request)
+  submitted --> approved: approve (limit, scope, SoD)
+  submitted --> rejected: reject (final)
+  approved --> converted: convert to draft PO
+```
+
+| From | To | Trigger |
+|---|---|---|
+| draft | submitted | submit (creates approval request) |
+| submitted | approved | approve (limit, scope, SoD) |
+| submitted | rejected | reject (final) |
+| approved | converted | convert to draft PO |
+
 ## Purchase order
 
 ```mermaid

@@ -6,11 +6,13 @@ import { decimal, isoDate, pageParams, parse, positive, uuid, wrap } from '../..
 import { can, require as need, needModule, scopePredicate } from '../../auth/security';
 import { payVendor, receiveGoods, recordVendorInvoice, reverseReceipt } from './service';
 import { decideApproval, submitPo } from '../approvals/service';
+import { requisitionRoutes } from './requisitions';
 
 const idem = z.string().regex(/^[\w-]{8,100}$/).optional();
 
 export function procurementRoutes(pool: Pool) {
   const r = Router();
+  r.use('/requisitions', requisitionRoutes(pool));
 
   r.get('/vendors', wrap(async (req, res) => {
     needModule(req.principal, 'procurement:read');
@@ -83,10 +85,12 @@ export function procurementRoutes(pool: Pool) {
   }));
 
   r.get('/approvals', wrap(async (req, res) => {
-    const sp = scopePredicate(req.principal, 'approvals:decide', { branch: 'po.branch_id', dept: 'po.department_id', wh: 'po.warehouse_id' }, 2);
+    const sp = scopePredicate(req.principal, 'approvals:decide', { branch: 'coalesce(po.branch_id, rd.branch_id)', dept: 'coalesce(po.department_id, rq.department_id)' }, 2);
     const rows = (await pool.query(
-      `SELECT a.id, a.doc_type, a.doc_id, a.amount::text, a.status, a.requested_by, po.number AS doc_number FROM platform.approval_requests a
-         JOIN procurement.purchase_orders po ON po.id=a.doc_id WHERE a.org_id=$1 AND a.status='pending' AND ${sp.sql} ORDER BY a.created_at`, [req.principal.orgId, ...sp.params])).rows;
+      `SELECT a.id, a.doc_type, a.doc_id, a.amount::text, a.status, a.requested_by, coalesce(po.number, rq.number) AS doc_number FROM platform.approval_requests a
+         LEFT JOIN procurement.purchase_orders po ON a.doc_type='purchase_order' AND po.id=a.doc_id
+         LEFT JOIN procurement.requisitions rq ON a.doc_type='requisition' AND rq.id=a.doc_id LEFT JOIN platform.departments rd ON rd.id=rq.department_id
+        WHERE a.org_id=$1 AND a.status='pending' AND ${sp.sql} ORDER BY a.created_at`, [req.principal.orgId, ...sp.params])).rows;
     res.json({ data: rows });
   }));
 

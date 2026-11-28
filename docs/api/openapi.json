@@ -13,6 +13,9 @@
   ],
   "tags": [
     {
+      "name": "Platform"
+    },
+    {
       "name": "Admin"
     },
     {
@@ -31,9 +34,6 @@
       "name": "Inventory"
     },
     {
-      "name": "Platform"
-    },
-    {
       "name": "Approvals"
     },
     {
@@ -44,6 +44,81 @@
     }
   ],
   "paths": {
+    "/api/docs/assets/docs-init.js": {
+      "get": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Swagger UI bootstrap script",
+        "operationId": "getApiDocsAssetsDocsInitJs",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "500": {
+            "description": "Unexpected error (no internals exposed)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/docs/openapi.json": {
+      "get": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "OpenAPI 3 document generated from the mounted routes",
+        "operationId": "getApiDocsOpenapiJson",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "500": {
+            "description": "Unexpected error (no internals exposed)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/docs": {
+      "get": {
+        "tags": [
+          "Platform"
+        ],
+        "summary": "Interactive API documentation (Swagger UI)",
+        "operationId": "getApiDocs",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "500": {
+            "description": "Unexpected error (no internals exposed)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/audit-logs": {
       "get": {
         "tags": [
@@ -3975,8 +4050,8 @@
         "tags": [
           "Approvals"
         ],
-        "summary": "Approve or reject. Enforces scope, approval limit, no self-approval, creator ≠ approver",
-        "description": "**Permission:** `approvals:decide` (scope rules apply: branch / department / warehouse).\n\n**State transition:** pending_approval → approved (or → draft on reject)\n\nAbove the approver’s limit: 403 APPROVAL_LIMIT_EXCEEDED, escalate to a higher approver. A second concurrent decision gets 409 ALREADY_DECIDED.",
+        "summary": "Approve or reject a purchase order or requisition. Enforces scope, approval limit, no self-approval, creator ≠ approver",
+        "description": "**Permission:** `approvals:decide` (scope rules apply: branch / department / warehouse).\n\n**State transition:** PO: pending_approval → approved (or → draft on reject). Requisition: submitted → approved | rejected\n\nAbove the approver’s limit: 403 APPROVAL_LIMIT_EXCEEDED, escalate to a higher approver. A second concurrent decision gets 409 ALREADY_DECIDED.",
         "operationId": "postApiV1ProcurementApprovalsIdDecide",
         "security": [
           {
@@ -4073,7 +4148,7 @@
             }
           }
         },
-        "x-state-transition": "pending_approval → approved (or → draft on reject)",
+        "x-state-transition": "PO: pending_approval → approved (or → draft on reject). Requisition: submitted → approved | rejected",
         "x-permission": "approvals:decide"
       }
     },
@@ -4703,6 +4778,438 @@
         "x-state-transition": "receipt posted → reversed",
         "x-posting-effects": "Reversing stock movement at original cost; reversing journal (Dr GRNI / Cr Inventory).",
         "x-permission": "inventory:write"
+      }
+    },
+    "/api/v1/procurement/requisitions/{id}/convert": {
+      "post": {
+        "tags": [
+          "Procurement"
+        ],
+        "summary": "Convert an approved requisition into a DRAFT purchase order",
+        "description": "**Permission:** `procurement:write` (scope rules apply: branch / department / warehouse).\n\n**State transition:** requisition approved → converted; creates a draft PO\n\nThe PO then follows its own submit/approve path with its own approval limits.",
+        "operationId": "postApiV1ProcurementRequisitionsIdConvert",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "vendorId": "…",
+                "branchId": "…",
+                "warehouseId": "…"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "purchaseOrderId": "…",
+                  "number": "PO-000010",
+                  "status": "draft"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated / invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing permission, out of scope, approval limit, segregation of duties",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (also returned for out-of-scope resources)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State conflict, duplicate, or business rule violated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed (details in error.details)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error (no internals exposed)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-state-transition": "requisition approved → converted; creates a draft PO",
+        "x-permission": "procurement:write"
+      }
+    },
+    "/api/v1/procurement/requisitions/{id}/submit": {
+      "post": {
+        "tags": [
+          "Procurement"
+        ],
+        "summary": "Submit for approval (creates an approval request for the estimated total)",
+        "description": "**Permission:** `procurement:write` (scope rules apply: branch / department / warehouse).\n\n**State transition:** draft → submitted",
+        "operationId": "postApiV1ProcurementRequisitionsIdSubmit",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "example": {
+                  "approvalId": "…",
+                  "total": "1000.0000"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated / invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing permission, out of scope, approval limit, segregation of duties",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (also returned for out-of-scope resources)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State conflict, duplicate, or business rule violated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error (no internals exposed)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-state-transition": "draft → submitted",
+        "x-permission": "procurement:write"
+      }
+    },
+    "/api/v1/procurement/requisitions/{id}": {
+      "get": {
+        "tags": [
+          "Procurement"
+        ],
+        "summary": "Requisition with lines (out-of-scope looks like not found)",
+        "description": "**Permission:** `procurement:read` (scope rules apply: branch / department / warehouse).",
+        "operationId": "getApiV1ProcurementRequisitionsId",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Unauthenticated / invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing permission, out of scope, approval limit, segregation of duties",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (also returned for out-of-scope resources)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error (no internals exposed)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "procurement:read"
+      }
+    },
+    "/api/v1/procurement/requisitions": {
+      "get": {
+        "tags": [
+          "Procurement"
+        ],
+        "summary": "List requisitions visible in the caller scope",
+        "description": "**Permission:** `procurement:read` (scope rules apply: branch / department / warehouse).",
+        "operationId": "getApiV1ProcurementRequisitions",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Unauthenticated / invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing permission, out of scope, approval limit, segregation of duties",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error (no internals exposed)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "procurement:read"
+      },
+      "post": {
+        "tags": [
+          "Procurement"
+        ],
+        "summary": "Create a draft purchase requisition for a department",
+        "description": "**Permission:** `procurement:write` (scope rules apply: branch / department / warehouse).\n\n**State transition:** ∅ → draft\n\nScope: the department (and its branch) must be within the caller scope.",
+        "operationId": "postApiV1ProcurementRequisitions",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "departmentId": "…",
+                "lines": [
+                  {
+                    "itemId": "…",
+                    "qty": "100",
+                    "estUnitPrice": "10.00"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Unauthenticated / invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing permission, out of scope, approval limit, segregation of duties",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed (details in error.details)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error (no internals exposed)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-state-transition": "∅ → draft",
+        "x-permission": "procurement:write"
       }
     },
     "/api/v1/procurement/vendor-invoices": {
@@ -6443,6 +6950,37 @@
     }
   },
   "x-state-machines": {
+    "Requisition": {
+      "states": [
+        "draft",
+        "submitted",
+        "approved",
+        "rejected",
+        "converted"
+      ],
+      "transitions": [
+        [
+          "draft",
+          "submitted",
+          "submit (creates approval request)"
+        ],
+        [
+          "submitted",
+          "approved",
+          "approve (limit, scope, SoD)"
+        ],
+        [
+          "submitted",
+          "rejected",
+          "reject (final)"
+        ],
+        [
+          "approved",
+          "converted",
+          "convert to draft PO"
+        ]
+      ]
+    },
     "Purchase order": {
       "states": [
         "draft",

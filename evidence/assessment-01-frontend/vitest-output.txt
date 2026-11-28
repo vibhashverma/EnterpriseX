@@ -1,11 +1,11 @@
  RUN  v2.1.9 C:/Users/hp/Desktop/EnterpriseX/apps/web
- ✓ tests/api-client.test.ts (7 tests) 67ms
- ✓ tests/logic.test.ts (10 tests) 80ms
- ✓ tests/components.test.tsx (13 tests) 1793ms
-   ✓ app shell: shared, permission-aware navigation (Assessment 01) > renders only the permitted modules, marks the current page, and offers a skip link 454ms
-   ✓ login form: validation and failure paths > shows visible, associated validation errors and does not call the API for invalid input 512ms
-   ✓ login form: validation and failure paths > shows a safe message when credentials are rejected, and submits valid input 436ms
+ ✓ tests/api-client.test.ts (7 tests) 58ms
+ ✓ tests/logic.test.ts (10 tests) 59ms
+ ✓ tests/components.test.tsx (13 tests) 1871ms
+   ✓ app shell: shared, permission-aware navigation (Assessment 01) > renders only the permitted modules, marks the current page, and offers a skip link 515ms
+   ✓ login form: validation and failure paths > shows visible, associated validation errors and does not call the API for invalid input 584ms
+   ✓ login form: validation and failure paths > shows a safe message when credentials are rejected, and submits valid input 387ms
  Test Files  3 passed (3)
       Tests  30 passed (30)
-   Start at  00:01:05
-   Duration  9.34s (transform 848ms, setup 4.06s, collect 1.95s, tests 1.94s, environment 10.75s, prepare 1.10s)
+   Start at  00:47:24
+   Duration  13.02s (transform 842ms, setup 6.70s, collect 2.05s, tests 1.99s, environment 17.70s, prepare 1.54s)

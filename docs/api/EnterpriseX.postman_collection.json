@@ -46,6 +46,202 @@
   ],
   "item": [
     {
+      "name": "Platform",
+      "item": [
+        {
+          "name": "GET /api/docs/assets/docs-init.js — Swagger UI bootstrap script",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/docs/assets/docs-init.js",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "docs",
+                "assets",
+                "docs-init.js"
+              ],
+              "query": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "GET /api/docs/openapi.json — OpenAPI 3 document generated from the mounted routes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/docs/openapi.json",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "docs",
+                "openapi.json"
+              ],
+              "query": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "GET /api/docs — Interactive API documentation (Swagger UI)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/docs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "docs"
+              ],
+              "query": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "GET /lookups — Reference data for forms: branches, departments, warehouses, items, tax codes (any authenticated user)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/lookups",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "lookups"
+              ],
+              "query": []
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "GET /health — Liveness probe",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ],
+              "query": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "GET /metrics — Prometheus gauges: stuck workflows, dead jobs, outbox lag",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-service-token",
+                "value": "{{serviceToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/metrics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "metrics"
+              ],
+              "query": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "GET /ready — Readiness probe (checks the database)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ready",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ready"
+              ],
+              "query": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
       "name": "Admin",
       "item": [
         {
@@ -1710,122 +1906,10 @@
       ]
     },
     {
-      "name": "Platform",
-      "item": [
-        {
-          "name": "GET /lookups — Reference data for forms: branches, departments, warehouses, items, tax codes (any authenticated user)",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/lookups",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "lookups"
-              ],
-              "query": []
-            },
-            "description": ""
-          }
-        },
-        {
-          "name": "GET /health — Liveness probe",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/health",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "health"
-              ],
-              "query": []
-            },
-            "auth": {
-              "type": "noauth"
-            },
-            "description": ""
-          }
-        },
-        {
-          "name": "GET /metrics — Prometheus gauges: stuck workflows, dead jobs, outbox lag",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "x-service-token",
-                "value": "{{serviceToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/metrics",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "metrics"
-              ],
-              "query": []
-            },
-            "auth": {
-              "type": "noauth"
-            },
-            "description": ""
-          }
-        },
-        {
-          "name": "GET /ready — Readiness probe (checks the database)",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/ready",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "ready"
-              ],
-              "query": []
-            },
-            "auth": {
-              "type": "noauth"
-            },
-            "description": ""
-          }
-        }
-      ]
-    },
-    {
       "name": "Approvals",
       "item": [
         {
-          "name": "POST /procurement/approvals/:id/decide — Approve or reject. Enforces scope, approval limit, no self-approval, creator ≠ ",
+          "name": "POST /procurement/approvals/:id/decide — Approve or reject a purchase order or requisition. Enforces scope, approval lim",
           "request": {
             "method": "POST",
             "header": [
@@ -1858,7 +1942,7 @@
                 }
               }
             },
-            "description": "Permission: approvals:decide\nTransition: pending_approval → approved (or → draft on reject)\nAbove the approver’s limit: 403 APPROVAL_LIMIT_EXCEEDED, escalate to a higher approver. A second concurrent decision gets 409 ALREADY_DECIDED."
+            "description": "Permission: approvals:decide\nTransition: PO: pending_approval → approved (or → draft on reject). Requisition: submitted → approved | rejected\nAbove the approver’s limit: 403 APPROVAL_LIMIT_EXCEEDED, escalate to a higher approver. A second concurrent decision gets 409 ALREADY_DECIDED."
           }
         },
         {
@@ -2094,6 +2178,164 @@
               }
             },
             "description": "Permission: inventory:write\nTransition: receipt posted → reversed\nPosting: Reversing stock movement at original cost; reversing journal (Dr GRNI / Cr Inventory).\nBlocked (422) once the goods have been invoiced."
+          }
+        },
+        {
+          "name": "POST /procurement/requisitions/:id/convert — Convert an approved requisition into a DRAFT purchase order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/procurement/requisitions/{{id}}/convert",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "procurement",
+                "requisitions",
+                "{{id}}",
+                "convert"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vendorId\": \"…\",\n  \"branchId\": \"…\",\n  \"warehouseId\": \"…\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Permission: procurement:write\nTransition: requisition approved → converted; creates a draft PO\nThe PO then follows its own submit/approve path with its own approval limits."
+          }
+        },
+        {
+          "name": "POST /procurement/requisitions/:id/submit — Submit for approval (creates an approval request for the estimated total)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/procurement/requisitions/{{id}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "procurement",
+                "requisitions",
+                "{{id}}",
+                "submit"
+              ],
+              "query": []
+            },
+            "description": "Permission: procurement:write\nTransition: draft → submitted"
+          }
+        },
+        {
+          "name": "GET /procurement/requisitions/:id — Requisition with lines (out-of-scope looks like not found)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/procurement/requisitions/{{id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "procurement",
+                "requisitions",
+                "{{id}}"
+              ],
+              "query": []
+            },
+            "description": "Permission: procurement:read"
+          }
+        },
+        {
+          "name": "GET /procurement/requisitions — List requisitions visible in the caller scope",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/procurement/requisitions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "procurement",
+                "requisitions"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "25"
+                }
+              ]
+            },
+            "description": "Permission: procurement:read"
+          }
+        },
+        {
+          "name": "POST /procurement/requisitions — Create a draft purchase requisition for a department",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/procurement/requisitions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "procurement",
+                "requisitions"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"departmentId\": \"…\",\n  \"lines\": [\n    {\n      \"itemId\": \"…\",\n      \"qty\": \"100\",\n      \"estUnitPrice\": \"10.00\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Permission: procurement:write\nTransition: ∅ → draft\nScope: the department (and its branch) must be within the caller scope."
           }
         },
         {

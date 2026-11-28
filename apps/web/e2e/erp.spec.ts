@@ -176,3 +176,32 @@ test('accessibility and responsiveness: skip link, keyboard-only tabs, labelled 
   await expect(mp.getByRole('navigation', { name: 'Main' })).toBeHidden(); await mp.getByRole('button', { name: 'Menu' }).click(); await expect(mp.getByRole('navigation', { name: 'Main' })).toBeVisible(); await shot(mp, '22-mobile-navigation');
   await m.close();
 });
+
+test('purchase requisition through the UI: request → manager approval → conversion to a draft PO', async ({ browser }) => {
+  const proc = await as(browser, 'proc@acme.test'); await proc.page.goto('/procurement');
+  await proc.page.getByRole('tab', { name: 'Requisitions' }).click(); await proc.page.getByRole('button', { name: 'New requisition' }).click();
+  const f = proc.page.getByRole('form', { name: 'New purchase requisition' });
+  await f.getByRole('button', { name: 'Create draft' }).click();                                              // empty form: visible validation, nothing sent
+  await expect(f.getByText('Department is required')).toBeVisible();
+  await f.getByLabel('Department').selectOption({ label: 'HQ / OPS — Operations' }); await f.getByLabel(/Item \(line 1\)/).selectOption({ label: 'WID-001 — Widget' });
+  await f.getByLabel('Quantity').fill('30'); await f.getByLabel('Estimated unit price').fill('10');
+  await f.getByRole('button', { name: 'Create draft' }).click();
+  const t = proc.page.getByRole('status').filter({ hasText: /Requisition PR-\d+ created/ }); await expect(t.first()).toBeVisible();
+  const pr = ((await t.first().textContent()) ?? '').match(/PR-\d+/)![0];
+  await expect(proc.page.getByRole('button', { name: 'Convert to purchase order' })).toHaveCount(0);            // not approved yet
+  await proc.page.getByRole('button', { name: 'Submit for approval' }).click(); await toast(proc.page, /Submitted for approval \(estimated 300\.00\)/);
+  await shot(proc.page, '25-requisition-submitted');
+
+  const mgr = await as(browser, 'manager@acme.test'); await mgr.page.goto('/approvals');
+  await expect(mgr.page.getByRole('row', { name: new RegExp(pr) })).toContainText('requisition');
+  await mgr.page.getByRole('button', { name: `Approve ${pr}` }).click(); await toast(mgr.page, 'Decision recorded');
+
+  await proc.page.goto('/procurement'); await proc.page.getByRole('tab', { name: 'Requisitions' }).click(); await proc.page.getByRole('cell', { name: pr }).click();
+  await expect(proc.page.getByText('Approved').first()).toBeVisible();
+  await proc.page.getByRole('button', { name: 'Convert to purchase order' }).click();
+  const cf = proc.page.getByRole('form', { name: 'Convert requisition' });
+  await cf.getByLabel('Vendor').selectOption({ label: 'V001 — Globex Supplies (Synthetic)' }); await cf.getByLabel('Receiving warehouse').selectOption({ label: 'WH-HQ — HQ Warehouse' });
+  await cf.getByRole('button', { name: 'Create draft PO' }).click(); await toast(proc.page, /Draft purchase order PO-\d+ created/); await shot(proc.page, '26-requisition-converted');
+  await expect(proc.page.getByText('Converted').first()).toBeVisible();
+  for (const c of [proc, mgr]) await c.ctx.close();
+});

@@ -9,6 +9,9 @@ import { financeRoutes } from './modules/finance/routes';
 import { adminRoutes } from './modules/admin/routes';
 import { createFinanceClient, FinanceClient } from './integrations/financeClient';
 import { Exporter, p2pWorkflow } from './workflows/p2p';
+import swaggerUi from 'swagger-ui-dist';
+import { buildOpenApi } from './docs/openapi';
+import { listRoutes } from './docs/routes';
 import { adjustmentRoutes } from './modules/inventory/adjustments';
 import { revaluationRoutes } from './modules/inventory/revaluation';
 import { integrationRoutes, vendorWebhookRoute } from './modules/integrations/routes';
@@ -106,6 +109,16 @@ export function createApp(pool: Pool, deps: AppDeps = {}) {
   secured.use('/admin', adminRoutes(pool, { purchase_to_pay: p2pWorkflow(pool, exporter) }));
   v1.use(secured);
   app.use('/api/v1', v1);
+  // Interactive API documentation (Swagger UI, vendored so it works offline). The spec is generated from the routes actually mounted above.
+  const spec = buildOpenApi(listRoutes(app).filter((r) => !r.path.startsWith('/api/docs')));
+  app.get('/api/docs/openapi.json', (_req, res) => { res.json(spec); });
+  app.use('/api/docs/assets', express.static(swaggerUi.getAbsoluteFSPath(), { index: false }));
+  app.get('/api/docs', (_req, res) => {
+    res.type('html').send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>EnterpriseX API</title><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/api/docs/assets/swagger-ui.css"></head><body><div id="ui"></div>
+<script src="/api/docs/assets/swagger-ui-bundle.js"></script><script src="/api/docs/assets/docs-init.js"></script></body></html>`);
+  });
+  app.get('/api/docs/assets/docs-init.js', (_req, res) => { res.type('application/javascript').send("window.ui = SwaggerUIBundle({ url: '/api/docs/openapi.json', dom_id: '#ui', deepLinking: true, tryItOutEnabled: false, docExpansion: 'list' });"); });
   app.use((req, res) => res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found', requestId: req.id } }));
   app.use(errorHandler);
   return app;

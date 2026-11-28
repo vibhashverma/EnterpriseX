@@ -1,31 +1,33 @@
  RUN  v2.1.9 C:/Users/hp/Desktop/EnterpriseX/apps/api
- ✓ tests/incidents.test.ts (5 tests) 35955ms
-   ✓ INC-001 ledger imbalance > is detected, diagnosed, repaired by an audited correction, and cannot recur 727ms
-   ✓ INC-002 duplicate invoice posting > is detected by the duplicate check (AP ties out, so only I8 sees it), reversed, and cannot recur 1106ms
-   ✓ INC-003 incorrect stock valuation > a silent costing error is found by the weighted-average replay, corrected by a linked revaluation, and the trigger keeps valuation honest 337ms
-   ✓ INC-004 partial workflow completion > a worker crash between stages is visible, resumed by the watchdog without duplicating anything 799ms
- ✓ tests/integrations.test.ts (13 tests) 12958ms
- ✓ tests/api.authz.test.ts (22 tests) 10895ms
-   ✓ authentication > wrong password gives a generic error and locks after 5 failures 779ms
-   ✓ approvals: limits, self-approval, SoD, concurrency > self-approval and creator-approval are blocked server-side (and by a DB check) 305ms
-   ✓ warehouse-scoped users can read what their scope covers (regression: detail view must agree with list view) > warehouse operator sees the PO list AND detail for their warehouse, and nothing for other warehouses 333ms
- ✓ tests/finance-admin.test.ts (16 tests) 14032ms
-   ✓ finance client resilience > times out a hanging upstream, retries, then fails safely 802ms
-   ✓ finance client resilience > retries 5xx but never retries a 422 validation answer 341ms
-   ✓ periods, general ledger, reports > analytics proxy: scope is taken from the token, never from the query 327ms
-   ✓ admin: monitor, recovery, audit, metrics > a stuck workflow is visible, resumable by an admin once, and audited; metrics reflect it 404ms
- ✓ tests/p2p.db.test.ts (13 tests) 8425ms
-   ✓ purchase-to-pay > parallel receipts on one PO: only what the PO allows is accepted 311ms
- ✓ tests/workflow.capstone.test.ts (10 tests) 9667ms
-   ✓ purchase-to-pay saga > happy path: receive → invoice → pay → export, with outbox events and clean ledgers 576ms
-   ✓ purchase-to-pay saga > duplicate start + concurrent workers: exactly one receipt, invoice and payment 563ms
-   ✓ outbox and job queue > relays events once, dedupes notification jobs, retries failures, dead-letters and recovers 516ms
- ✓ tests/sales.test.ts (7 tests) 8705ms
-   ✓ order-to-cash > reserve → ship (COGS at weighted average) → invoice → receipt keeps every ledger consistent 310ms
-   ✓ order-to-cash > overselling is refused, including two orders racing for the same stock 464ms
- ✓ tests/ledger.db.test.ts (12 tests) 5418ms
- ✓ tests/openapi.test.ts (6 tests) 180ms
- Test Files  9 passed (9)
-      Tests  104 passed (104)
-   Start at  00:20:23
-   Duration  121.72s (transform 1.21s, setup 0ms, collect 8.13s, tests 106.23s, environment 5ms, prepare 2.72s)
+ ✓ tests/incidents.test.ts (5 tests) 38084ms
+   ✓ INC-001 ledger imbalance > is detected, diagnosed, repaired by an audited correction, and cannot recur 1076ms
+   ✓ INC-002 duplicate invoice posting > is detected by the duplicate check (AP ties out, so only I8 sees it), reversed, and cannot recur 1321ms
+   ✓ INC-003 incorrect stock valuation > a silent costing error is found by the weighted-average replay, corrected by a linked revaluation, and the trigger keeps valuation honest 346ms
+   ✓ INC-004 partial workflow completion > a worker crash between stages is visible, resumed by the watchdog without duplicating anything 844ms
+ ✓ tests/integrations.test.ts (13 tests) 12247ms
+   ✓ accounting import/export and reconciliation > bank statement import → deterministic reconciliation → subledgers tie out 318ms
+ ✓ tests/api.authz.test.ts (22 tests) 11641ms
+   ✓ authentication > wrong password gives a generic error and locks after 5 failures 693ms
+   ✓ approvals: limits, self-approval, SoD, concurrency > self-approval and creator-approval are blocked server-side (and by a DB check) 335ms
+ ✓ tests/finance-admin.test.ts (16 tests) 13634ms
+   ✓ finance client resilience > times out a hanging upstream, retries, then fails safely 812ms
+   ✓ finance client resilience > retries 5xx but never retries a 422 validation answer 348ms
+   ✓ admin: monitor, recovery, audit, metrics > a stuck workflow is visible, resumable by an admin once, and audited; metrics reflect it 478ms
+ ✓ tests/p2p.db.test.ts (13 tests) 9720ms
+ ✓ tests/workflow.capstone.test.ts (10 tests) 9180ms
+   ✓ purchase-to-pay saga > happy path: receive → invoice → pay → export, with outbox events and clean ledgers 427ms
+   ✓ purchase-to-pay saga > duplicate start + concurrent workers: exactly one receipt, invoice and payment 433ms
+ ✓ tests/sales.test.ts (7 tests) 9255ms
+   ✓ order-to-cash > reserve → ship (COGS at weighted average) → invoice → receipt keeps every ledger consistent 393ms
+   ✓ order-to-cash > overselling is refused, including two orders racing for the same stock 650ms
+   ✓ order-to-cash > partial shipments, over-ship/over-invoice limits, and cancel-after-ship are refused 312ms
+ ✓ tests/requisitions.test.ts (6 tests) 9895ms
+   ✓ purchase requisitions > lifecycle: create → submit (total computed on the server) → approve within limit → convert to a draft PO 333ms
+   ✓ purchase requisitions > self-approval, creator-approval and concurrent decisions are blocked 380ms
+ ✓ tests/ledger.db.test.ts (12 tests) 5500ms
+   ✓ migration runner > is idempotent and rejects modified applied migrations and gaps 383ms
+ ✓ tests/openapi.test.ts (7 tests) 241ms
+ Test Files  10 passed (10)
+      Tests  111 passed (111)
+   Start at  00:43:56
+   Duration  142.50s (transform 1.19s, setup 0ms, collect 14.84s, tests 119.40s, environment 5ms, prepare 3.19s)

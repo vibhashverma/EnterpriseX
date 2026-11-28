@@ -126,12 +126,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 23155,
+                  "duration": 24211,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-28T18:48:49.957Z",
+                  "startTime": "2026-11-28T19:11:38.557Z",
                   "annotations": [
                     {
                       "type": "serial",
@@ -178,12 +178,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1785,
+                  "duration": 2010,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-28T18:49:14.407Z",
+                  "startTime": "2026-11-28T19:12:03.426Z",
                   "annotations": [
                     {
                       "type": "serial",
@@ -230,12 +230,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 16112,
+                  "duration": 14807,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-28T18:49:16.236Z",
+                  "startTime": "2026-11-28T19:12:05.472Z",
                   "annotations": [
                     {
                       "type": "serial",
@@ -282,12 +282,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 6604,
+                  "duration": 6891,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-28T18:49:32.452Z",
+                  "startTime": "2026-11-28T19:12:20.324Z",
                   "annotations": [
                     {
                       "type": "serial",
@@ -334,12 +334,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 9636,
+                  "duration": 9246,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-28T18:49:39.098Z",
+                  "startTime": "2026-11-28T19:12:27.258Z",
                   "annotations": [
                     {
                       "type": "serial",
@@ -386,12 +386,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3575,
+                  "duration": 3258,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-28T18:49:48.769Z",
+                  "startTime": "2026-11-28T19:12:36.539Z",
                   "annotations": [
                     {
                       "type": "serial",
@@ -438,12 +438,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4859,
+                  "duration": 4473,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-28T18:49:52.388Z",
+                  "startTime": "2026-11-28T19:12:39.826Z",
                   "annotations": [
                     {
                       "type": "serial",
@@ -490,12 +490,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3242,
+                  "duration": 3407,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-28T18:49:57.286Z",
+                  "startTime": "2026-11-28T19:12:44.329Z",
                   "annotations": [
                     {
                       "type": "serial",
@@ -542,12 +542,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 6916,
+                  "duration": 6804,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-28T18:50:00.563Z",
+                  "startTime": "2026-11-28T19:12:47.797Z",
                   "annotations": [
                     {
                       "type": "serial",
@@ -568,15 +568,67 @@
           "file": "erp.spec.ts",
           "line": 167,
           "column": 1
+        },
+        {
+          "title": "purchase requisition through the UI: request → manager approval → conversion to a draft PO",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "serial",
+                  "location": {
+                    "file": "c:\\Users\\hp\\Desktop\\EnterpriseX\\apps\\web\\e2e\\erp.spec.ts",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6951,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T19:12:54.643Z",
+                  "annotations": [
+                    {
+                      "type": "serial",
+                      "location": {
+                        "file": "c:\\Users\\hp\\Desktop\\EnterpriseX\\apps\\web\\e2e\\erp.spec.ts",
+                        "line": 0,
+                        "column": 0
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1327870f17996e35fabb-1ee0e012ca5206f5b8b9",
+          "file": "erp.spec.ts",
+          "line": 180,
+          "column": 1
         }
       ]
     }
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-11-28T18:48:20.201Z",
-    "duration": 109519.63100000001,
-    "expected": 9,
+    "startTime": "2026-11-28T19:11:07.498Z",
+    "duration": 116489.43199999999,
+    "expected": 10,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0

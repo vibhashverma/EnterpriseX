@@ -8,7 +8,7 @@
       "count": 1,
       "sample": [
         {
-          "id": "cdb49630-0266-44c8-812e-9da015ce8d08",
+          "id": "dc9fa4d9-09f9-4add-92d2-0adcf0d64178",
           "type": "purchase_to_pay",
           "state": "running",
           "step": "receive",

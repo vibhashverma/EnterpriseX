@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import request from 'supertest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createApp } from '../src/app';
@@ -53,5 +54,14 @@ describe('API documentation stays in sync with the code (Assessment 13)', () => 
       expect(CATALOG[k].idempotent).toBe(true);
     for (const k of Object.keys(CATALOG).filter((x) => /(receipts|shipments|invoices|payments|adjustments\/:id\/approve)$/.test(x) && x.startsWith('POST')))
       expect(CATALOG[k].posting, k).toBeTruthy();
+  });
+
+  it('Swagger UI and the generated OpenAPI document are served by the API itself (works offline)', async () => {
+    const app = createApp(pool);
+    const ui = await request(app).get('/api/docs'); expect(ui.status).toBe(200); expect(ui.text).toContain('swagger-ui-bundle.js');
+    expect((await request(app).get('/api/docs/assets/swagger-ui-bundle.js')).status).toBe(200);
+    const spec = (await request(app).get('/api/docs/openapi.json')).body;
+    expect(spec.openapi).toBe('3.0.3'); expect(Object.keys(spec.paths).length).toBeGreaterThan(60); expect(spec.paths['/api/v1/procurement/vendor-payments'].post['x-posting-effects']).toMatch(/Dr Accounts payable/);
+    expect(JSON.stringify(spec)).not.toMatch(/swagger-ui|\/api\/docs/);   // the served spec documents the business API, not itself
   });
 });

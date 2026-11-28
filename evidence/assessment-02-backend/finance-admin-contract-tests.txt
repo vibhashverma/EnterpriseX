@@ -1,0 +1,9 @@
+ RUN  v2.1.9 C:/Users/hp/Desktop/EnterpriseX/apps/api
+ ✓ tests/finance-admin.test.ts (16 tests) 14129ms
+   ✓ finance client resilience > times out a hanging upstream, retries, then fails safely 805ms
+   ✓ finance client resilience > retries 5xx but never retries a 422 validation answer 339ms
+   ✓ admin: monitor, recovery, audit, metrics > a stuck workflow is visible, resumable by an admin once, and audited; metrics reflect it 369ms
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  00:50:02
+   Duration  17.43s (transform 728ms, setup 0ms, collect 2.48s, tests 14.13s, environment 1ms, prepare 292ms)

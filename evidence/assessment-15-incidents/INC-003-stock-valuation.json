@@ -8,8 +8,8 @@
       "count": 1,
       "sample": [
         {
-          "item_id": "0168708c-e944-4610-9a5e-0b4f62e10bdb",
-          "warehouse_id": "a3343b94-b929-4f19-9cba-3aabff08ca6d",
+          "item_id": "343d6971-daed-46ac-a5a1-cdf78c658e4c",
+          "warehouse_id": "60cbe8cc-4ebe-4582-84d5-ab0b05ce4c60",
           "movement_type": "shipment",
           "source_type": "shipment",
           "qty": "-5.0000",

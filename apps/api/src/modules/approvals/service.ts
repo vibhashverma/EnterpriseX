@@ -29,18 +29,24 @@ export async function decideApproval(c: Db, p: Principal, approvalId: string, de
   const ar = (await c.query('SELECT * FROM platform.approval_requests WHERE id=$1 AND org_id=$2 FOR UPDATE', [approvalId, p.orgId])).rows[0];
   if (!ar) throw new AppError(404, 'NOT_FOUND', 'Approval request not found');
   if (ar.status !== 'pending') throw new AppError(409, 'ALREADY_DECIDED', `Approval already ${ar.status}`);
-  const po = (await c.query('SELECT * FROM procurement.purchase_orders WHERE id=$1 FOR UPDATE', [ar.doc_id])).rows[0];
-  const res = { branchId: po.branch_id, departmentId: po.department_id };
+  // The same rules apply to every approvable document: scope, limit/escalation, no self-approval, creator cannot approve.
+  const isReq = ar.doc_type === 'requisition';
+  const doc = isReq
+    ? (await c.query('SELECT r.*, d.branch_id, r.requested_by AS owner FROM procurement.requisitions r JOIN platform.departments d ON d.id=r.department_id WHERE r.id=$1 FOR UPDATE OF r', [ar.doc_id])).rows[0]
+    : (await c.query('SELECT *, created_by AS owner FROM procurement.purchase_orders WHERE id=$1 FOR UPDATE', [ar.doc_id])).rows[0];
+  if (!doc) throw new AppError(404, 'NOT_FOUND', 'Document not found');
+  const res = { branchId: doc.branch_id, departmentId: doc.department_id };
   if (!can(p, 'approvals:decide', res)) throw new AppError(403, 'FORBIDDEN', 'You do not have permission for this action or resource');
   if (ar.requested_by === p.id) throw new AppError(403, 'SELF_APPROVAL', 'You cannot approve a document you submitted');
-  if (po.created_by === p.id) throw new AppError(403, 'SEGREGATION_OF_DUTIES', 'The creator of a purchase order cannot approve it');
+  if (doc.owner === p.id) throw new AppError(403, 'SEGREGATION_OF_DUTIES', `The creator of a ${isReq ? 'requisition' : 'purchase order'} cannot approve it`);
   if (decision === 'approved') {
     const limit = approvalLimit(p, res);
     if (limit === null || Number(ar.amount) > Number(limit))
       throw new AppError(403, 'APPROVAL_LIMIT_EXCEEDED', `Amount exceeds your approval limit; escalate to a higher approver`, { amount: ar.amount, limit });
   }
   await c.query('UPDATE platform.approval_requests SET status=$2, decided_by=$3, decided_at=now(), comment=$4 WHERE id=$1', [approvalId, decision, p.id, comment ?? null]);
-  await c.query('UPDATE procurement.purchase_orders SET status=$2, version=version+1 WHERE id=$1', [po.id, decision === 'approved' ? 'approved' : 'draft']);
-  await audit(c, { actor: p.id, requestId, action: `approval.${decision}`, entity: 'purchase_order', entityId: po.id, detail: { amount: ar.amount, comment } });
+  if (isReq) await c.query('UPDATE procurement.requisitions SET status=$2, version=version+1 WHERE id=$1', [doc.id, decision]);   // a rejected requisition is final
+  else await c.query('UPDATE procurement.purchase_orders SET status=$2, version=version+1 WHERE id=$1', [doc.id, decision === 'approved' ? 'approved' : 'draft']);
+  await audit(c, { actor: p.id, requestId, action: `approval.${decision}`, entity: isReq ? 'requisition' : 'purchase_order', entityId: doc.id, detail: { amount: ar.amount, comment } });
   return { status: decision };
 }

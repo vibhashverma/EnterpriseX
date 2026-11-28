@@ -1,0 +1,13 @@
+ RUN  v2.1.9 C:/Users/hp/Desktop/EnterpriseX/apps/api
+ ✓ tests/api.authz.test.ts (22 tests) 12838ms
+   ✓ authentication > wrong password gives a generic error and locks after 5 failures 835ms
+   ✓ approvals: limits, self-approval, SoD, concurrency > self-approval and creator-approval are blocked server-side (and by a DB check) 315ms
+   ✓ warehouse-scoped users can read what their scope covers (regression: detail view must agree with list view) > warehouse operator sees the PO list AND detail for their warehouse, and nothing for other warehouses 387ms
+ ✓ tests/requisitions.test.ts (6 tests) 10411ms
+   ✓ purchase requisitions > lifecycle: create → submit (total computed on the server) → approve within limit → convert to a draft PO 362ms
+   ✓ purchase requisitions > self-approval, creator-approval and concurrent decisions are blocked 546ms
+   ✓ purchase requisitions > validation: floats, negatives, empty lines, unknown items and bad ids 382ms
+ Test Files  2 passed (2)
+      Tests  28 passed (28)
+   Start at  00:48:08
+   Duration  29.93s (transform 953ms, setup 0ms, collect 5.07s, tests 23.25s, environment 1ms, prepare 578ms)

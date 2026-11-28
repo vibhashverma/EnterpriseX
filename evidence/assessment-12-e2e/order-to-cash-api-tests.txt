@@ -1,0 +1,9 @@
+ RUN  v2.1.9 C:/Users/hp/Desktop/EnterpriseX/apps/api
+ ✓ tests/sales.test.ts (7 tests) 9769ms
+   ✓ order-to-cash > reserve → ship (COGS at weighted average) → invoice → receipt keeps every ledger consistent 392ms
+   ✓ order-to-cash > overselling is refused, including two orders racing for the same stock 650ms
+   ✓ order-to-cash > partial shipments, over-ship/over-invoice limits, and cancel-after-ship are refused 393ms
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  00:48:47
+   Duration  13.58s (transform 870ms, setup 0ms, collect 2.71s, tests 9.77s, environment 1ms, prepare 438ms)

@@ -7,6 +7,7 @@ import { fieldErrors, vendorSchema } from '@/lib/schemas';
 import { Button, Card, DataTable, EmptyState, Field, Pager, QueryView, SelectInput, StatusBadge, TabPanel, Tabs, TextInput } from '@/components/ui';
 import { PoForm } from '@/features/procurement/PoForm';
 import { PoDetail } from '@/features/procurement/PoDetail';
+import { Requisitions } from '@/features/procurement/Requisitions';
 
 const PAGE = 15;
 
@@ -80,12 +81,12 @@ function Payments() {
 }
 
 export default function ProcurementPage() {
-  const [tab, setTab] = useState('orders');
+  const [tab, setTab] = useState('orders');   // requisitions are the first tab; purchase orders stay the default landing view
   return (
     <div>
       <h1 className="mb-3 text-2xl font-bold">Procurement</h1>
-      <Tabs value={tab} onChange={setTab} tabs={[{ id: 'orders', label: 'Purchase orders' }, { id: 'vendors', label: 'Vendors' }, { id: 'invoices', label: 'Invoices & matching' }, { id: 'payments', label: 'Payments' }]} />
-      <TabPanel id="orders" value={tab}><Orders /></TabPanel><TabPanel id="vendors" value={tab}><Vendors /></TabPanel>
+      <Tabs value={tab} onChange={setTab} tabs={[{ id: 'req', label: 'Requisitions' }, { id: 'orders', label: 'Purchase orders' }, { id: 'vendors', label: 'Vendors' }, { id: 'invoices', label: 'Invoices & matching' }, { id: 'payments', label: 'Payments' }]} />
+      <TabPanel id="req" value={tab}><Requisitions /></TabPanel><TabPanel id="orders" value={tab}><Orders /></TabPanel><TabPanel id="vendors" value={tab}><Vendors /></TabPanel>
       <TabPanel id="invoices" value={tab}><Invoices /></TabPanel><TabPanel id="payments" value={tab}><Payments /></TabPanel>
     </div>
   );

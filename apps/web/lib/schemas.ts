@@ -11,6 +11,7 @@ export const loginSchema = z.object({ email: z.string().trim().min(1, 'Email is 
 export const poLine = z.object({ itemId: id('Item'), qty: pos(4, 'Quantity'), unitPrice: dec(6, 'Unit price'), taxCodeId: z.string().optional() });
 export const poSchema = z.object({ vendorId: id('Vendor'), branchId: id('Branch'), departmentId: id('Department'), warehouseId: id('Warehouse'), lines: z.array(poLine).min(1, 'Add at least one line') });
 
+export const requisitionSchema = z.object({ departmentId: id('Department'), lines: z.array(z.object({ itemId: id('Item'), qty: pos(4, 'Quantity'), estUnitPrice: dec(6, 'Estimated price') })).min(1, 'Add at least one line') });
 export const soLine = poLine;
 export const soSchema = z.object({ customerId: id('Customer'), branchId: id('Branch'), departmentId: id('Department'), warehouseId: id('Warehouse'), lines: z.array(soLine).min(1, 'Add at least one line') });
 

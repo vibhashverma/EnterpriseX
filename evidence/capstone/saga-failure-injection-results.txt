@@ -1,11 +1,8 @@
  RUN  v2.1.9 C:/Users/hp/Desktop/EnterpriseX/apps/api
- ❯ tests/workflow.capstone.test.ts (10 tests | 10 skipped) 10150ms
-⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
- FAIL  tests/workflow.capstone.test.ts [ tests/workflow.capstone.test.ts ]
-Error: Hook timed out in 10000ms.
-If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
- Test Files  1 failed (1)
-      Tests  10 skipped (10)
-   Start at  22:10:22
-   Duration  12.28s (transform 401ms, setup 0ms, collect 643ms, tests 10.15s, environment 0ms, prepare 348ms)
+ ✓ tests/workflow.capstone.test.ts (10 tests) 9247ms
+   ✓ purchase-to-pay saga > happy path: receive → invoice → pay → export, with outbox events and clean ledgers 454ms
+   ✓ purchase-to-pay saga > duplicate start + concurrent workers: exactly one receipt, invoice and payment 439ms
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  00:49:07
+   Duration  10.75s (transform 411ms, setup 0ms, collect 631ms, tests 9.25s, environment 1ms, prepare 423ms)
