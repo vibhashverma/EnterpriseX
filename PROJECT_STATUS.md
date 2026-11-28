@@ -2,7 +2,7 @@
 Updated: 2026-11-28
 
 ## Current phase
-Backend largely done: schema 001-007, P2P + O2C, auth/RBAC/approvals, saga + outbox + job queue, Python finance engine + FastAPI processing. Node: 60 tests. Python: 41 tests. Remaining: FastAPI analytics (A06), admin/period-close/adjustment/integration endpoints, OpenAPI/Postman, Next.js frontend, Docker/CI/governance files, incidents, evidence, video, PDF.
+Backend + FastAPI complete and tested (Node 95 tests, Python 53). Remaining: Next.js frontend (A01), Docker/CI/governance files (A09-A11, cannot be executed here), deployment prep (A14), incident RCAs (A15), evidence READMEs, demo video, PDF, final report.
 
 ## Environment (verified 2026-11-28)
 | Component | State |
@@ -26,7 +26,10 @@ Backend largely done: schema 001-007, P2P + O2C, auth/RBAC/approvals, saga + out
 - Saga engine (persisted state, crash resume, compensation, stuck+recovery), transactional outbox, PG job queue with retry/dead-letter (evidence/capstone)
 - FastAPI finance-service: journal validation, tax (line/document rounding, inclusive), reconciliation, deterministic reports w/ checksum, journal export, bank CSV import w/ row errors; benchmark (evidence/assessment-05-python-finance)
 
+- A06 analytics (metric definitions, scoped KPIs, EXPLAIN evidence); A08 integrations (documents, vendor mock + HMAC webhook, bank import/reconcile, CSV imports, email sandbox); stock adjustments; finance/admin routes; worker; A13 OpenAPI + Postman + state/posting docs with drift tests; Express<->FastAPI contract tests
+
 ## Known issues / blockers
+- Bug found and fixed by tests: module-level permission checks wrongly failed for scoped users (needModule vs resource-scoped require); FastAPI schema advertised floats for money fields.
 - No Docker, Redis, gh, cloud credentials → assessments 09, 11 (run), 14 only partially verifiable.
 
 ## Next

@@ -12,7 +12,7 @@ from typing import Annotated, Literal
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, PlainTextResponse
-from pydantic import BaseModel, BeforeValidator, Field
+from pydantic import BaseModel, BeforeValidator, Field, WithJsonSchema
 
 from app import analytics
 from engine import exports, journal, reconcile, reports, tax
@@ -27,7 +27,8 @@ def _no_float(v):
     return v
 
 
-Dec = Annotated[Decimal, BeforeValidator(_no_float)]
+# Contract says "decimal string": JSON floats are rejected at runtime, so the schema must not advertise `number`.
+Dec = Annotated[Decimal, BeforeValidator(_no_float), WithJsonSchema({"type": "string", "pattern": r"^-?\d+(\.\d+)?$", "example": "10.5000"})]
 ISODate = Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$")]
 
 app = FastAPI(title="EnterpriseX Finance Service", version="1.0.0")

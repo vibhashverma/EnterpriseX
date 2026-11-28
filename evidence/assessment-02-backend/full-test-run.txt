@@ -1,22 +1,24 @@
-typecheck clean
  RUN  v2.1.9 C:/Users/hp/Desktop/EnterpriseX/apps/api
- ✓ tests/finance-admin.test.ts (16 tests) 12451ms
+ ✓ tests/integrations.test.ts (13 tests) 16611ms
+   ✓ accounting import/export and reconciliation > bank statement import → deterministic reconciliation → subledgers tie out 483ms
+ ✓ tests/finance-admin.test.ts (16 tests) 13052ms
    ✓ finance client resilience > times out a hanging upstream, retries, then fails safely 798ms
-   ✓ finance client resilience > retries 5xx but never retries a 422 validation answer 340ms
-   ✓ periods, general ledger, reports > analytics proxy: scope is taken from the token, never from the query 372ms
-   ✓ admin: monitor, recovery, audit, metrics > a stuck workflow is visible, resumable by an admin once, and audited; metrics reflect it 427ms
- ✓ tests/api.authz.test.ts (19 tests) 9754ms
-   ✓ authentication > wrong password gives a generic error and locks after 5 failures 755ms
- ✓ tests/p2p.db.test.ts (13 tests) 7665ms
- ✓ tests/workflow.capstone.test.ts (10 tests) 7454ms
-   ✓ purchase-to-pay saga > happy path: receive → invoice → pay → export, with outbox events and clean ledgers 313ms
-   ✓ purchase-to-pay saga > duplicate start + concurrent workers: exactly one receipt, invoice and payment 367ms
- ✓ tests/sales.test.ts (6 tests) 7721ms
-   ✓ order-to-cash > overselling is refused, including two orders racing for the same stock 447ms
-   ✓ order-to-cash > partial shipments, over-ship/over-invoice limits, and cancel-after-ship are refused 311ms
- ✓ tests/ledger.db.test.ts (12 tests) 5498ms
-   ✓ migration runner > is idempotent and rejects modified applied migrations and gaps 325ms
- Test Files  6 passed (6)
-      Tests  76 passed (76)
-   Start at  22:36:50
-   Duration  59.22s (transform 675ms, setup 0ms, collect 3.95s, tests 50.54s, environment 3ms, prepare 1.62s)
+   ✓ finance client resilience > retries 5xx but never retries a 422 validation answer 358ms
+   ✓ periods, general ledger, reports > analytics proxy: scope is taken from the token, never from the query 330ms
+   ✓ admin: monitor, recovery, audit, metrics > a stuck workflow is visible, resumable by an admin once, and audited; metrics reflect it 346ms
+ ✓ tests/api.authz.test.ts (19 tests) 10148ms
+   ✓ authentication > wrong password gives a generic error and locks after 5 failures 667ms
+ ✓ tests/p2p.db.test.ts (13 tests) 9396ms
+ ✓ tests/workflow.capstone.test.ts (10 tests) 8964ms
+   ✓ purchase-to-pay saga > happy path: receive → invoice → pay → export, with outbox events and clean ledgers 468ms
+   ✓ purchase-to-pay saga > duplicate start + concurrent workers: exactly one receipt, invoice and payment 376ms
+ ✓ tests/sales.test.ts (6 tests) 8301ms
+   ✓ order-to-cash > reserve → ship (COGS at weighted average) → invoice → receipt keeps every ledger consistent 373ms
+   ✓ order-to-cash > overselling is refused, including two orders racing for the same stock 398ms
+ ✓ tests/ledger.db.test.ts (12 tests) 5681ms
+   ✓ migration runner > is idempotent and rejects modified applied migrations and gaps 328ms
+ ✓ tests/openapi.test.ts (6 tests) 134ms
+ Test Files  8 passed (8)
+      Tests  95 passed (95)
+   Start at  22:49:23
+   Duration  86.67s (transform 1.06s, setup 0ms, collect 7.51s, tests 72.29s, environment 5ms, prepare 2.65s)

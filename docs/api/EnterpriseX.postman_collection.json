@@ -1,0 +1,2529 @@
+{
+  "info": {
+    "name": "EnterpriseX ERP API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Generated from the live route table. Run \"Auth → POST login\" first; it stores {{token}}."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:4100"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "serviceToken",
+      "value": "change-me-service-to-service-token"
+    },
+    {
+      "key": "id",
+      "value": ""
+    },
+    {
+      "key": "vendorId",
+      "value": ""
+    },
+    {
+      "key": "domain",
+      "value": ""
+    },
+    {
+      "key": "name",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "GET /admin/audit-logs — Audit trail (append-only)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/audit-logs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "audit-logs"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "25"
+                },
+                {
+                  "key": "entity",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "entityId",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "action",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "actor",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Permission: admin:manage"
+          }
+        },
+        {
+          "name": "POST /admin/jobs/:id/retry — Re-queue a dead job",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/jobs/{{id}}/retry",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "jobs",
+                "{{id}}",
+                "retry"
+              ],
+              "query": []
+            },
+            "description": "Permission: admin:manage\nTransition: dead → queued"
+          }
+        },
+        {
+          "name": "GET /admin/jobs — Background jobs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "25"
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Permission: admin:manage"
+          }
+        },
+        {
+          "name": "GET /admin/overview — Counts: stuck workflows, dead jobs, outbox backlog, match exceptions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/overview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "overview"
+              ],
+              "query": []
+            },
+            "description": "Permission: admin:manage"
+          }
+        },
+        {
+          "name": "POST /admin/users/:id/active — Activate/deactivate a user (revokes refresh tokens; cannot target yourself)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/users/{{id}}/active",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "users",
+                "{{id}}",
+                "active"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Permission: admin:manage"
+          }
+        },
+        {
+          "name": "GET /admin/users — Users with role scopes and approval limits (no password data)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "users"
+              ],
+              "query": []
+            },
+            "description": "Permission: admin:manage"
+          }
+        },
+        {
+          "name": "POST /admin/workflows/:id/resume — Controlled recovery: retry a stuck step or finish compensation (idempotent)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/workflows/{{id}}/resume",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "workflows",
+                "{{id}}",
+                "resume"
+              ],
+              "query": []
+            },
+            "description": "Permission: admin:manage\nTransition: stuck → running|compensating → completed|compensated"
+          }
+        },
+        {
+          "name": "GET /admin/workflows/:id — Workflow with step history",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/workflows/{{id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "workflows",
+                "{{id}}"
+              ],
+              "query": []
+            },
+            "description": "Permission: admin:manage"
+          }
+        },
+        {
+          "name": "GET /admin/workflows — Workflow monitor (saga state)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/workflows",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "workflows"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "25"
+                },
+                {
+                  "key": "state",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Permission: admin:manage"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "POST /auth/login — Log in; returns a 15-minute access token and sets a rotating httpOnly refresh cookie",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ],
+              "query": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"proc@acme.test\",\n  \"password\": \"Demo#Pass123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Same 401 for unknown user and wrong password. Account locks for 15 minutes after 5 failures."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json(); if (j.accessToken) pm.collectionVariables.set(\"token\", j.accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/logout — Revoke the refresh-token family and clear the cookie",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout"
+              ],
+              "query": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "GET /auth/me — Current user, permissions and scopes (drives permission-aware UI)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ],
+              "query": []
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "POST /auth/refresh — Rotate the refresh token (cookie) and issue a new access token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "refresh"
+              ],
+              "query": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Reusing an already-rotated refresh token revokes the whole token family."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Finance",
+      "item": [
+        {
+          "name": "GET /finance/accounts — Chart of accounts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/finance/accounts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "finance",
+                "accounts"
+              ],
+              "query": []
+            },
+            "description": "Permission: finance:read"
+          }
+        },
+        {
+          "name": "POST /finance/accounts — Create an account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/finance/accounts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "finance",
+                "accounts"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"6100\",\n  \"name\": \"Bank charges\",\n  \"type\": \"expense\",\n  \"isPostable\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Permission: finance:post"
+          }
+        },
+        {
+          "name": "GET /finance/general-ledger — General ledger for an account with running balance",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/finance/general-ledger",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "finance",
+                "general-ledger"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "25"
+                },
+                {
+                  "key": "account",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "from",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Permission: finance:read"
+          }
+        },
+        {
+          "name": "POST /finance/journal-entries/:id/reverse — Reverse a manual journal (system entries are reversed via their source docum",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/finance/journal-entries/{{id}}/reverse",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "finance",
+                "journal-entries",
+                "{{id}}",
+                "reverse"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-11-10\",\n  \"reason\": \"posted in error\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Permission: finance:post\nPosting: Mirrored entry linked to the original."
+          }
+        },
+        {
+          "name": "GET /finance/journal-entries/:id — Journal entry with lines and source document link (drill-down)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/finance/journal-entries/{{id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "finance",
+                "journal-entries",
+                "{{id}}"
+              ],
+              "query": []
+            },
+            "description": "Permission: finance:read"
+          }
+        },
+        {
+          "name": "GET /finance/journal-entries — Posted journal entries",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/finance/journal-entries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "finance",
+                "journal-entries"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "25"
+                }
+              ]
+            },
+            "description": "Permission: finance:read"
+          }
+        },
+        {
+          "name": "POST /finance/journal-entries — Post a manual journal (validated by the finance-service; control accounts refused)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/finance/journal-entries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "finance",
+                "journal-entries"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-11-20\",\n  \"description\": \"Bank fee\",\n  \"lines\": [\n    {\n      \"account\": \"5200\",\n      \"debit\": \"25\"\n    },\n    {\n      \"account\": \"1000\",\n      \"credit\": \"25\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Permission: finance:post\nPosting: Posts exactly the lines supplied; PostgreSQL enforces balance, open period and immutability.\n422 JOURNAL_INVALID returns itemised issues (UNBALANCED, PERIOD_CLOSED, …)."
+          }
+        },
+        {
+          "name": "POST /finance/periods/:id/close — Close a period (no further postings)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/finance/periods/{{id}}/close",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "finance",
+                "periods",
+                "{{id}}",
+                "close"
+              ],
+              "query": []
+            },
+            "description": "Permission: finance:post\nTransition: open → closed\n409 OPEN_DRAFTS if draft journal entries exist in the period."
+          }
+        },
+        {
+          "name": "POST /finance/periods/:id/reopen — Re-open a closed period (reason required, audited)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/finance/periods/{{id}}/reopen",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "finance",
+                "periods",
+                "{{id}}",
+                "reopen"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"late supplier credit note\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Permission: finance:post\nTransition: closed → open"
+          }
+        },
+        {
+          "name": "GET /finance/periods — Financial periods",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/finance/periods",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "finance",
+                "periods"
+              ],
+              "query": []
+            },
+            "description": "Permission: finance:read"
+          }
+        },
+        {
+          "name": "GET /finance/tax-codes — Tax codes (synthetic, educational rates)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/finance/tax-codes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "finance",
+                "tax-codes"
+              ],
+              "query": []
+            },
+            "description": "Permission: finance:read"
+          }
+        },
+        {
+          "name": "GET /finance/trial-balance — Trial balance straight from the database view",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/finance/trial-balance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "finance",
+                "trial-balance"
+              ],
+              "query": []
+            },
+            "description": "Permission: finance:read"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reporting",
+      "item": [
+        {
+          "name": "GET /finance/analytics/:domain — Consolidated KPIs: finance | inventory | procurement | sales",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/finance/analytics/{{domain}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "finance",
+                "analytics",
+                "{{domain}}"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Permission: reporting:read\nBranch scope is derived from the token on the server; client-supplied branch ids are ignored. Metric definitions: finance-service GET /v1/analytics/definitions."
+          }
+        },
+        {
+          "name": "GET /finance/reports/:name — Deterministic report from the finance-service: trial-balance | profit-loss | balance-sheet",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/finance/reports/{{name}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "finance",
+                "reports",
+                "{{name}}"
+              ],
+              "query": [
+                {
+                  "key": "asOf",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "from",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Permission: reporting:read\nOnly branch-wide scopes see ledger data. Response carries a SHA-256 checksum."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Integrations",
+      "item": [
+        {
+          "name": "GET /integrations/bank-statement-lines — Imported statement lines and their match state",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/bank-statement-lines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "bank-statement-lines"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "25"
+                }
+              ]
+            },
+            "description": "Permission: finance:read"
+          }
+        },
+        {
+          "name": "GET /integrations/documents/:id/download — Download an attachment (Content-Disposition: attachment, nosniff)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/documents/{{id}}/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "documents",
+                "{{id}}",
+                "download"
+              ],
+              "query": []
+            },
+            "description": "Permission: procurement:read"
+          }
+        },
+        {
+          "name": "GET /integrations/documents — List attachments of a document",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "documents"
+              ],
+              "query": [
+                {
+                  "key": "entity",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "entityId",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Permission: procurement:read"
+          }
+        },
+        {
+          "name": "POST /integrations/documents — Attach a document (pdf/png/jpeg/csv/txt, ≤ 2 MB) to a PO, receipt or invoice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "documents"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"entity\": \"purchase_order\",\n  \"entityId\": \"11111111-1111-4111-8111-111111111111\",\n  \"filename\": \"quote.pdf\",\n  \"contentType\": \"application/pdf\",\n  \"contentBase64\": \"<base64>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Permission: procurement:write\nStored under a server-generated name; identical content is de-duplicated (200). Access follows the parent document scope."
+          }
+        },
+        {
+          "name": "GET /integrations/export/journal — Export posted journals as deterministic CSV or JSON",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/export/journal",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "export",
+                "journal"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "format",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Permission: finance:read"
+          }
+        },
+        {
+          "name": "POST /integrations/import/bank-statement — Import a bank statement CSV (date,amount,reference) with row-level error repo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/import/bank-statement",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "import",
+                "bank-statement"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"csv\": \"date,amount,reference\\n2026-11-21,-110.0000,VP-000001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Permission: finance:post\n422 when nothing could be imported. Re-importing the same line is reported, not duplicated."
+          }
+        },
+        {
+          "name": "POST /integrations/import/items — Import items from CSV (sku,name,uom,standard_price) with row-level errors",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/import/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "import",
+                "items"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"csv\": \"sku,name,uom,standard_price\\nNEW-1,New Item,EA,5.25\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Permission: inventory:write"
+          }
+        },
+        {
+          "name": "POST /integrations/import/vendors — Import vendors from CSV (code,name,email,payment_terms_days) with row-level errors",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/import/vendors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "import",
+                "vendors"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"csv\": \"code,name,email\\nV300,New Vendor,ap@new.test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Permission: procurement:write"
+          }
+        },
+        {
+          "name": "GET /integrations/logs — Integration log (email sandbox, vendor mock, bank export mock, webhooks)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/logs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "logs"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "25"
+                }
+              ]
+            },
+            "description": "Permission: admin:manage"
+          }
+        },
+        {
+          "name": "GET /integrations/purchase-orders/:id/acknowledgement — Vendor acknowledgement status received by webhook",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/purchase-orders/{{id}}/acknowledgement",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "purchase-orders",
+                "{{id}}",
+                "acknowledgement"
+              ],
+              "query": []
+            },
+            "description": "Permission: procurement:read"
+          }
+        },
+        {
+          "name": "POST /integrations/purchase-orders/:id/send — Queue sending a PO to the vendor (MOCK). Deduplicated per PO version; retr",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/purchase-orders/{{id}}/send",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "purchase-orders",
+                "{{id}}",
+                "send"
+              ],
+              "query": []
+            },
+            "description": "Permission: procurement:write"
+          }
+        },
+        {
+          "name": "POST /integrations/reconcile/bank — Match unmatched statement lines to posted payments/receipts (reference+amount, then ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/reconcile/bank",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "reconcile",
+                "bank"
+              ],
+              "query": []
+            },
+            "description": "Permission: finance:post"
+          }
+        },
+        {
+          "name": "GET /integrations/reconcile/subledgers — AP, AR and inventory subledgers vs their GL control accounts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/reconcile/subledgers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "reconcile",
+                "subledgers"
+              ],
+              "query": []
+            },
+            "description": "Permission: finance:read"
+          }
+        },
+        {
+          "name": "GET /integrations/vendor-catalog/:vendorId — Vendor catalog (MOCK adapter — response has mock:true)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/vendor-catalog/{{vendorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "vendor-catalog",
+                "{{vendorId}}"
+              ],
+              "query": []
+            },
+            "description": "Permission: procurement:read"
+          }
+        },
+        {
+          "name": "POST /integrations/vendor-webhook — Inbound vendor status webhook (MOCK vendor). HMAC-SHA256 over \"<timestamp>.<raw body",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-timestamp",
+                "value": "{{timestamp}}"
+              },
+              {
+                "key": "x-signature",
+                "value": "{{signature}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/vendor-webhook",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "vendor-webhook"
+              ],
+              "query": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"evt-0000001\",\n  \"type\": \"po.acknowledged\",\n  \"poNumber\": \"PO-000001\",\n  \"vendorRef\": \"V-REF-1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Headers: x-timestamp (unix seconds), x-signature (sha256=<hex>). A replayed event returns {duplicate:true} with no effect."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Inventory",
+      "item": [
+        {
+          "name": "POST /inventory/adjustments/:id/approve — Approve and post (different person from the requester)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventory/adjustments/{{id}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventory",
+                "adjustments",
+                "{{id}}",
+                "approve"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-11-10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Permission: finance:post\nTransition: pending → posted\nPosting: Stock movement (adjustment). Loss: Dr Inventory adjustments / Cr Inventory. Gain: Dr Inventory / Cr Inventory adjustments.\nSelf-approval → 403. Insufficient stock → 409 and the adjustment stays pending."
+          }
+        },
+        {
+          "name": "POST /inventory/adjustments/:id/reject — Reject a pending adjustment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventory/adjustments/{{id}}/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventory",
+                "adjustments",
+                "{{id}}",
+                "reject"
+              ],
+              "query": []
+            },
+            "description": "Permission: finance:post\nTransition: pending → rejected"
+          }
+        },
+        {
+          "name": "GET /inventory/adjustments — List stock adjustments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventory/adjustments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventory",
+                "adjustments"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "25"
+                }
+              ]
+            },
+            "description": "Permission: inventory:read"
+          }
+        },
+        {
+          "name": "POST /inventory/adjustments — Request a stock adjustment (moves nothing until approved)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventory/adjustments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventory",
+                "adjustments"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemId\": \"…\",\n  \"warehouseId\": \"…\",\n  \"qty\": \"-3\",\n  \"unitCost\": \"0\",\n  \"reason\": \"cycle count difference\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Permission: inventory:write\nTransition: ∅ → pending"
+          }
+        },
+        {
+          "name": "GET /inventory/stock-ledger — Append-only stock movements with valuation",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventory/stock-ledger",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventory",
+                "stock-ledger"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "25"
+                }
+              ]
+            },
+            "description": "Permission: inventory:read"
+          }
+        },
+        {
+          "name": "GET /inventory/stock-levels — On hand, value and available (on hand − reservations) per item/warehouse in scope",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inventory/stock-levels",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventory",
+                "stock-levels"
+              ],
+              "query": []
+            },
+            "description": "Permission: inventory:read"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Approvals",
+      "item": [
+        {
+          "name": "POST /procurement/approvals/:id/decide — Approve or reject. Enforces scope, approval limit, no self-approval, creator ≠ ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/procurement/approvals/{{id}}/decide",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "procurement",
+                "approvals",
+                "{{id}}",
+                "decide"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"approved\",\n  \"comment\": \"ok\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Permission: approvals:decide\nTransition: pending_approval → approved (or → draft on reject)\nAbove the approver’s limit: 403 APPROVAL_LIMIT_EXCEEDED, escalate to a higher approver. A second concurrent decision gets 409 ALREADY_DECIDED."
+          }
+        },
+        {
+          "name": "GET /procurement/approvals — Approval inbox: pending requests inside the approver’s scope",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/procurement/approvals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "procurement",
+                "approvals"
+              ],
+              "query": []
+            },
+            "description": "Permission: approvals:decide"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Procurement",
+      "item": [
+        {
+          "name": "POST /procurement/purchase-orders/:id/receipts — Post a goods receipt",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/procurement/purchase-orders/{{id}}/receipts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "procurement",
+                "purchase-orders",
+                "{{id}}",
+                "receipts"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-11-10\",\n  \"lines\": [\n    {\n      \"poLineId\": \"…\",\n      \"qty\": \"60\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Permission: inventory:write\nTransition: PO approved|partially_received → partially_received|received\nPosting: Stock movement +qty at PO price (weighted average updated). Journal: Dr Inventory / Cr GRNI.\nOver-receipt beyond tolerance → 422 CONSTRAINT_VIOLATION. Same Idempotency-Key replays the original (200)."
+          }
+        },
+        {
+          "name": "POST /procurement/purchase-orders/:id/submit — Submit for approval; totals are computed server-side",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/procurement/purchase-orders/{{id}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "procurement",
+                "purchase-orders",
+                "{{id}}",
+                "submit"
+              ],
+              "query": []
+            },
+            "description": "Permission: procurement:write\nTransition: draft → pending_approval"
+          }
+        },
+        {
+          "name": "GET /procurement/purchase-orders/:id — Purchase order with lines (out-of-scope looks like not found)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/procurement/purchase-orders/{{id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "procurement",
+                "purchase-orders",
+                "{{id}}"
+              ],
+              "query": []
+            },
+            "description": "Permission: procurement:read"
+          }
+        },
+        {
+          "name": "GET /procurement/purchase-orders — List purchase orders visible in the caller’s scope",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/procurement/purchase-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "procurement",
+                "purchase-orders"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "25"
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Permission: procurement:read"
+          }
+        },
+        {
+          "name": "POST /procurement/purchase-orders — Create a draft purchase order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/procurement/purchase-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "procurement",
+                "purchase-orders"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vendorId\": \"…\",\n  \"branchId\": \"…\",\n  \"departmentId\": \"…\",\n  \"warehouseId\": \"…\",\n  \"lines\": [\n    {\n      \"itemId\": \"…\",\n      \"qty\": \"100\",\n      \"unitPrice\": \"10.00\",\n      \"taxCodeId\": \"…\",\n      \"tolerancePct\": \"0\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Permission: procurement:write\nTransition: ∅ → draft\nScope: branch+department of the PO must be within the caller’s scope. Amounts are decimal strings; JSON numbers are rejected."
+          }
+        },
+        {
+          "name": "POST /procurement/receipts/:id/reverse — Reverse a receipt (compensation; nothing is deleted)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/procurement/receipts/{{id}}/reverse",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "procurement",
+                "receipts",
+                "{{id}}",
+                "reverse"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-11-10\",\n  \"reason\": \"wrong goods delivered\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Permission: inventory:write\nTransition: receipt posted → reversed\nPosting: Reversing stock movement at original cost; reversing journal (Dr GRNI / Cr Inventory).\nBlocked (422) once the goods have been invoiced."
+          }
+        },
+        {
+          "name": "GET /procurement/vendor-invoices — List vendor invoices in scope",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/procurement/vendor-invoices",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "procurement",
+                "vendor-invoices"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "25"
+                }
+              ]
+            },
+            "description": "Permission: procurement:read"
+          }
+        },
+        {
+          "name": "POST /procurement/vendor-invoices — Record a vendor invoice with three-way match (PO ↔ receipt ↔ invoice)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/procurement/vendor-invoices",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "procurement",
+                "vendor-invoices"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"poId\": \"11111111-1111-4111-8111-111111111111\",\n  \"vendorInvoiceNo\": \"GLX-1001\",\n  \"invoiceDate\": \"2026-11-10\",\n  \"lines\": [\n    {\n      \"poLineId\": \"…\",\n      \"qty\": \"60\",\n      \"unitPrice\": \"10.00\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Permission: procurement:write\nTransition: ∅ → posted | match_exception (202)\nPosting: Matched: Dr GRNI (at PO price) + Dr Input tax + Dr/Cr Purchase price variance / Cr Accounts payable. Exception: stored, no journal, quantities not consumed.\nDuplicate (vendor, invoice number) → 409 DUPLICATE_INVOICE, also under parallel submission."
+          }
+        },
+        {
+          "name": "POST /procurement/vendor-payments — Pay vendor invoices",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/procurement/vendor-payments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "procurement",
+                "vendor-payments"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vendorId\": \"…\",\n  \"date\": \"2026-11-20\",\n  \"allocations\": [\n    {\n      \"invoiceId\": \"…\",\n      \"amount\": \"660\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Permission: procurement:pay\nTransition: invoice posted → partially_paid → paid\nPosting: Journal: Dr Accounts payable / Cr Bank.\nSegregation of duties: creator of the vendor, PO or invoice cannot pay (403). Amount above balance → 422."
+          }
+        },
+        {
+          "name": "GET /procurement/vendors — List vendors (bank details are never returned)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/procurement/vendors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "procurement",
+                "vendors"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "25"
+                },
+                {
+                  "key": "q",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Permission: procurement:read"
+          }
+        },
+        {
+          "name": "POST /procurement/vendors — Create a vendor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/procurement/vendors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "procurement",
+                "vendors"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"V200\",\n  \"name\": \"Acme Parts (Synthetic)\",\n  \"email\": \"ap@acme-parts.test\",\n  \"paymentTermsDays\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Permission: procurement:write\nThe creator can never pay this vendor (segregation of duties)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sales",
+      "item": [
+        {
+          "name": "POST /sales/customer-receipts — Receive customer payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sales/customer-receipts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sales",
+                "customer-receipts"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"…\",\n  \"date\": \"2026-11-24\",\n  \"allocations\": [\n    {\n      \"invoiceId\": \"…\",\n      \"amount\": \"220\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Permission: finance:post\nTransition: invoice posted → partially_paid → paid\nPosting: Journal: Dr Bank / Cr Accounts receivable."
+          }
+        },
+        {
+          "name": "GET /sales/customers — List customers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sales/customers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sales",
+                "customers"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "25"
+                }
+              ]
+            },
+            "description": "Permission: sales:read"
+          }
+        },
+        {
+          "name": "POST /sales/customers — Create a customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sales/customers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sales",
+                "customers"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"C200\",\n  \"name\": \"Initech (Synthetic)\",\n  \"creditLimit\": \"50000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Permission: sales:write"
+          }
+        },
+        {
+          "name": "POST /sales/orders/:id/cancel — Cancel (releases reservations); not allowed after shipment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sales/orders/{{id}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sales",
+                "orders",
+                "{{id}}",
+                "cancel"
+              ],
+              "query": []
+            },
+            "description": "Permission: sales:write\nTransition: draft|confirmed → cancelled"
+          }
+        },
+        {
+          "name": "POST /sales/orders/:id/confirm — Confirm and reserve stock (all-or-nothing)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sales/orders/{{id}}/confirm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sales",
+                "orders",
+                "{{id}}",
+                "confirm"
+              ],
+              "query": []
+            },
+            "description": "Permission: sales:write\nTransition: draft → confirmed\nPosting: Stock reservation per line (no ledger entry). Insufficient availability → 409 INSUFFICIENT_STOCK."
+          }
+        },
+        {
+          "name": "POST /sales/orders/:id/invoices — Invoice shipped quantities; enforces customer credit limit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sales/orders/{{id}}/invoices",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sales",
+                "orders",
+                "{{id}}",
+                "invoices"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-11-10\",\n  \"lines\": [\n    {\n      \"soLineId\": \"…\",\n      \"qty\": \"10\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Permission: finance:post\nTransition: shipped → invoiced\nPosting: Journal: Dr Accounts receivable / Cr Sales revenue + Output tax."
+          }
+        },
+        {
+          "name": "POST /sales/orders/:id/shipments — Ship (partial shipments allowed)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sales/orders/{{id}}/shipments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sales",
+                "orders",
+                "{{id}}",
+                "shipments"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-11-10\",\n  \"lines\": [\n    {\n      \"soLineId\": \"…\",\n      \"qty\": \"10\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Permission: inventory:write\nTransition: confirmed → partially_shipped → shipped\nPosting: Stock issue at weighted-average cost. Journal: Dr COGS / Cr Inventory."
+          }
+        },
+        {
+          "name": "GET /sales/orders/:id — Sales order with lines",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sales/orders/{{id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sales",
+                "orders",
+                "{{id}}"
+              ],
+              "query": []
+            },
+            "description": "Permission: sales:read"
+          }
+        },
+        {
+          "name": "GET /sales/orders — List sales orders in scope",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sales/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sales",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "25"
+                }
+              ]
+            },
+            "description": "Permission: sales:read"
+          }
+        },
+        {
+          "name": "POST /sales/orders — Create a draft sales order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sales/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sales",
+                "orders"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"…\",\n  \"branchId\": \"…\",\n  \"departmentId\": \"…\",\n  \"warehouseId\": \"…\",\n  \"lines\": [\n    {\n      \"itemId\": \"…\",\n      \"qty\": \"10\",\n      \"unitPrice\": \"20\",\n      \"taxCodeId\": \"…\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Permission: sales:write\nTransition: ∅ → draft"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Platform",
+      "item": [
+        {
+          "name": "GET /health — Liveness probe",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ],
+              "query": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "GET /metrics — Prometheus gauges: stuck workflows, dead jobs, outbox lag",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-service-token",
+                "value": "{{serviceToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/metrics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "metrics"
+              ],
+              "query": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "GET /ready — Readiness probe (checks the database)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ready",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ready"
+              ],
+              "query": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        }
+      ]
+    }
+  ]
+}
