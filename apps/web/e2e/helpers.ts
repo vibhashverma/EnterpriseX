@@ -20,6 +20,7 @@ export async function as(browser: Browser, email: string) {
 /** Screenshot after data has loaded (no "Loading…" placeholders left), so evidence shows real content. */
 export async function shot(page: Page, name: string) {
   await expect(page.getByText(/^(Loading|Checking your session)/)).toHaveCount(0);
+  await expect(page.locator('div.fixed.bottom-4.right-4 > div')).toHaveCount(0, { timeout: 10_000 }).catch(() => {});   // toasts must not cover the content being evidenced
   await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {});
   await page.screenshot({ path: join(SHOTS, `${name}.png`), fullPage: true });
 }

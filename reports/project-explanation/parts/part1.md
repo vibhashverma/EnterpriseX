@@ -7,7 +7,7 @@
 <table class="cover-table">
 <tr><th>Technologies</th><td>Next.js (App Router) · React · TypeScript · Tailwind · TanStack Query · Zod · Node.js · Express · FastAPI · Pydantic · PostgreSQL · Playwright · Vitest · pytest</td></tr>
 <tr><th>Completion date</th><td>{{DATE}}</td></tr>
-<tr><th>Size</th><td>{{ROUTES}} API routes · {{MIGRATIONS}} migrations · {{TESTS_TOTAL}} automated tests · {{COMMITS}} commits (local repository)</td></tr>
+<tr><th>Size</th><td>{{ROUTES}} API routes · {{MIGRATIONS}} migrations · {{TESTS_TOTAL}} automated tests · {{COMMITS}} commits at build time (local repository)</td></tr>
 <tr><th>Data</th><td>100% synthetic. No real payments, banking or tax compliance.</td></tr>
 </table>
 <p class="legend"><b>Evidence labels used throughout:</b> <span class="tag v">Verified</span> executed here and backed by a file in <code>evidence/</code> · <span class="tag m">Sandbox/Mock</span> works against a mock or sandbox only · <span class="tag n">Not executed</span> written or planned but never run in this environment.</p>
@@ -204,7 +204,7 @@ Each Express module folder owns its routes and services; tests live beside each 
 <path d="M400 190 L400 250"/><path d="M280 300 L330 300"/><path d="M480 300 L540 300"/><path d="M660 300 L720 300"/><path d="M780 330 L780 380"/>
 <path d="M610 330 L610 380"/><path d="M400 330 L400 390"/><path d="M150 330 L150 380"/><path d="M260 430 L330 430"/><path d="M480 430 L540 430"/>
 </g>
-<g font-weight="700"><text x="12" y="22" fill="#4f46e5">platform</text><text x="300" y="115" fill="#16a34a">procurement</text><text x="12" y="285" fill="#7c3aed">inventory</text><text x="600" y="115" fill="#ea580c">sales</text><text x="12" y="410" fill="#0284c7">finance</text></g>
+<g font-weight="700" font-size="13"><text x="62" y="34" fill="#4f46e5">PLATFORM</text><text x="332" y="116" fill="#16a34a">PROCUREMENT</text><text x="62" y="374" fill="#7c3aed">INVENTORY</text><text x="542" y="388" fill="#ea580c">SALES</text><text x="62" y="472" fill="#0284c7">FINANCE</text></g>
 <g fill="#eef2ff" stroke="#4f46e5"><rect x="60" y="40" width="180" height="50" rx="6"/><rect x="60" y="130" width="180" height="65" rx="6"/><rect x="60" y="235" width="180" height="55" rx="6"/></g>
 <g><text x="150" y="62" text-anchor="middle" font-weight="700">organizations → branches</text><text x="150" y="80" text-anchor="middle">departments · warehouses</text><text x="150" y="152" text-anchor="middle" font-weight="700">users · roles</text><text x="150" y="172" text-anchor="middle">user_scopes (limit)</text><text x="150" y="257" text-anchor="middle" font-weight="700">approvals · audit_logs</text><text x="150" y="275" text-anchor="middle">outbox · jobs · workflows</text></g>
 <g fill="#dcfce7" stroke="#16a34a"><rect x="330" y="125" width="150" height="65" rx="6"/><rect x="540" y="125" width="120" height="65" rx="6"/><rect x="330" y="250" width="150" height="80" rx="6"/><rect x="540" y="250" width="120" height="80" rx="6"/><rect x="720" y="250" width="150" height="80" rx="6"/><rect x="720" y="125" width="150" height="65" rx="6"/></g>

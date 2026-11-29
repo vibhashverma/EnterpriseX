@@ -48,7 +48,7 @@ function Statements() {
       <QueryView q={q} empty={(d) => rowsOf(d).length === 0}>{(d) => <>
         <DataTable caption={name} rows={rowsOf(d).map((r, i) => ({ ...r, id: String(i) }))} cols={[{ key: 'account', header: 'Account' }, { key: 'name', header: 'Name' }, { key: 'v1', header: name === 'trial-balance' ? 'Debit' : 'Amount', numeric: true, render: (r) => fmtMoney(r.v1) }, ...(name === 'trial-balance' ? [{ key: 'v2', header: 'Credit', numeric: true, render: (r: any) => fmtMoney(r.v2) }] : [])]} />
         <p className="mt-3 flex flex-wrap items-center gap-3 text-sm">
-          {name === 'profit-loss' ? <strong>Net income {fmtMoney(d.net_income)}</strong> : <StatusBadge status={d.balanced ? 'posted' : 'failed'} />}
+          {name === 'profit-loss' ? <strong>Net income {fmtMoney(d.net_income)}</strong> : <StatusBadge status={d.balanced ? 'balanced' : 'out_of_balance'} />}
           {name === 'balance-sheet' && <span>Assets {fmtMoney(d.total_assets)} = Liabilities + equity {fmtMoney(d.total_liabilities_and_equity)}</span>}
           <span className="font-mono text-xs text-slate-500" title="SHA-256 of the report: identical input always gives the same value">checksum {String(d.checksum).slice(0, 16)}…</span></p></>}</QueryView>
     </Card>

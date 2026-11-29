@@ -1,11 +1,11 @@
 Playwright end-to-end results (real browser, real stack)
-passed    24.2s  login: invalid input, wrong password, then success with role-specific navigation
-passed     2.0s  session survives a page reload (refresh cookie path works through the Next.js proxy) and sign-out ends it
-passed    14.8s  purchase-to-pay through the UI: PO → approval → receipt → invoice → duplicate rejected → payment → books balance
-passed     6.9s  approval limit: manager is refused above 10,000 and the director approves
-passed     9.2s  order-to-cash through the UI: order → reserve → ship (warehouse) → invoice (finance) → receipt
-passed     3.3s  closing a period blocks posting into it, with an itemised message; reopening is audited
+passed    23.6s  login: invalid input, wrong password, then success with role-specific navigation
+passed     2.2s  session survives a page reload (refresh cookie path works through the Next.js proxy) and sign-out ends it
+passed    38.7s  purchase-to-pay through the UI: PO → approval → receipt → invoice → duplicate rejected → payment → books balance
+passed    13.1s  approval limit: manager is refused above 10,000 and the director approves
+passed    25.8s  order-to-cash through the UI: order → reserve → ship (warehouse) → invoice (finance) → receipt
+passed     9.2s  closing a period blocks posting into it, with an itemised message; reopening is audited
 passed     4.5s  reports and analytics respect scope; statements are deterministic
-passed     3.4s  administration: workflow monitor, audit trail with the approvals made above, integrations are labelled mock
+passed     3.3s  administration: workflow monitor, audit trail with the approvals made above, integrations are labelled mock
 passed     6.8s  accessibility and responsiveness: skip link, keyboard-only tabs, labelled forms, mobile menu
-passed     7.0s  purchase requisition through the UI: request → manager approval → conversion to a draft PO
+passed    18.1s  purchase requisition through the UI: request → manager approval → conversion to a draft PO

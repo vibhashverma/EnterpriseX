@@ -83,8 +83,8 @@ test('EnterpriseX final demo', async ({ page }) => {
   await cf.getByRole('button', { name: 'Create draft PO' }).click(); const poToast = page.getByRole('status').filter({ hasText: /Draft purchase order PO-\d+ created/ }); await expect(poToast.first()).toBeVisible();
   const small = ((await poToast.first().textContent()) ?? '').match(/PO-\d+/)![0]; await cap(page, `Approved requisition converted into draft ${small}; the PO has its own approval.`);
   await page.getByRole('tab', { name: 'Purchase orders' }).click(); await page.getByRole('cell', { name: small }).click(); await quiet(page);
-  await page.getByRole('button', { name: 'Submit for approval' }).click(); await toast(page, /220\.00/);
-  await switchTo(page, 'manager@acme.test'); await page.goto('/approvals'); await quiet(page); await page.getByRole('button', { name: `Approve ${small}` }).click(); await toast(page, 'Decision recorded'); await cap(page, `${small} (220.00) approved by the manager within the limit.`);
+  await page.getByRole('button', { name: 'Submit for approval' }).click(); await toast(page, /200\.00/);   // requisition lines carry no tax code, so the PO is 20 x 10.00 = 200.00
+  await switchTo(page, 'manager@acme.test'); await page.goto('/approvals'); await quiet(page); await page.getByRole('button', { name: `Approve ${small}` }).click(); await toast(page, 'Decision recorded'); await cap(page, `${small} (200.00) approved by the manager within the limit.`);
 
   // 9-10. Goods receipt, stock posting, ledger and valuation
   await switchTo(page, 'warehouse@acme.test'); await cap(page, 'Warehouse Operator: sees Procurement (read), Inventory and Sales (for shipments). Not Finance or Admin.');
@@ -107,7 +107,7 @@ test('EnterpriseX final demo', async ({ page }) => {
   // 13. Payment and journals
   await switchTo(page, 'finance@acme.test'); await page.goto('/finance'); await quiet(page); await cap(page, 'Finance Officer: full finance module. Trial balance is generated from the ledger.');
   await page.getByRole('tab', { name: 'Payments & receipts' }).click(); await quiet(page);
-  await page.getByRole('row', { name: /^VI-\d+ .*Posted.* 220\.00 / }).first().click(); await cap(page, 'Pay the matched invoice. Segregation of duties: the creator of the vendor, PO or invoice can never pay it.');
+  await page.getByRole('row', { name: /^VI-\d+ .*Posted.* 200\.00 / }).first().click(); await cap(page, 'Pay the matched invoice. Segregation of duties: the creator of the vendor, PO or invoice can never pay it.');
   await page.getByRole('button', { name: /^Pay VI-/ }).click(); await toast(page, /Payment VP-\d+ posted/);
   await page.getByRole('tab', { name: 'Journals' }).click(); await quiet(page); await cap(page, 'Journal entries posted automatically by each document, with drill-down to the source document.');
   await page.getByRole('row').nth(1).click(); await quiet(page); await cap(page, 'An entry with its debit and credit lines and its source. Posted entries are immutable; corrections are reversals.');
@@ -134,7 +134,7 @@ test('EnterpriseX final demo', async ({ page }) => {
   await page.getByRole('tab', { name: 'Reconciliation' }).click(); await quiet(page); await cap(page, 'Reconciliation: subledgers tie to their control accounts in the general ledger.', 4000);
   const vp = ((await page.getByRole('tab', { name: 'Payments & receipts' }).click(), await page.getByRole('row', { name: /^VP-\d+ / }).first().innerText()).match(/VP-\d+/) ?? ['VP-000001'])[0];
   await page.getByRole('tab', { name: 'Reconciliation' }).click();
-  await page.getByLabel(/Statement CSV/).fill(`date,amount,reference\n2026-11-28,-220.0000,${vp}\n2026-11-28,-9.99,UNKNOWN BANK FEE\nnot-a-date,5,BAD ROW\n`);
+  await page.getByLabel(/Statement CSV/).fill(`date,amount,reference\n2026-11-28,-200.0000,${vp}\n2026-11-28,-9.99,UNKNOWN BANK FEE\nnot-a-date,5,BAD ROW\n`);
   await page.getByRole('button', { name: 'Import statement' }).click(); await cap(page, 'Bank statement import validates every row and reports row-level errors without losing the good rows.', 4500);
   await page.getByRole('button', { name: 'Run reconciliation' }).click(); await toast(page, /Matched/); await cap(page, 'Matching is deterministic (reference + amount, then amount + date); ambiguity is reported, never guessed.', 4500);
 

@@ -9,3 +9,10 @@
 - **D-08 Auth:** short-lived JWT access token + rotating refresh token in httpOnly cookie, stored hashed for revocation. Cookie Path must match the browser-visible path through the Next proxy.
 - **D-09 TypeScript** for the API (tsx dev, vitest + supertest tests).
 - **D-10 Health probes use 127.0.0.1**, not localhost.
+- **D-11 Integrity checks as a first-class feature.** Twelve read-only cross-module invariants (`ops/integrity.ts`, `/api/v1/admin/integrity`, admin overview). Reason: some defects leave the trial balance green (duplicate invoice, wrong valuation, half-finished workflow), so ledger balance alone is not enough.
+- **D-12 Duplicate invoice key in the database.** Generated normalised key (upper-case letters and digits) with a unique partial index (migration 010). Application pre-check is only a friendly message; the constraint holds under races.
+- **D-13 Corrections never rewrite history.** Posted records are reversed; wrong stock cost is corrected by a value-only `revaluation` movement linked by `corrects_id`; derived PO-line quantities are protected by a deferred consistency trigger.
+- **D-14 Swagger UI vendored (`swagger-ui-dist`)** and the OpenAPI spec is built from the mounted routes at startup, so documentation works offline and cannot list routes that do not exist.
+- **D-15 Analytics scope.** Only branch-wide (or organization-wide) scopes see consolidated analytics and ledger reports; department/warehouse-limited users get empty aggregates. Trade-off: safer than leaking branch data to a narrower role.
+- **D-16 Ports.** 3310/4310/8311/5442 chosen after verifying the owning process of every listener; other projects on the machine use 3100/4100/8100 etc.
+- **D-17 Requisitions reuse the approvals engine** (same limit, scope, self-approval and creator checks); conversion creates a draft PO that follows its own approval.

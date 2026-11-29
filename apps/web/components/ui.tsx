@@ -26,6 +26,7 @@ export const KPI = ({ label, value, hint }: { label: string; value: ReactNode; h
 
 const TONE: Record<string, string> = {
   draft: 'slate', pending: 'amber', pending_approval: 'amber', approved: 'blue', partially_received: 'blue', received: 'green', posted: 'green', paid: 'green', completed: 'green', shipped: 'green', invoiced: 'green', acknowledged: 'green', open: 'green',
+  passed: 'green', balanced: 'green', reconciled: 'green', out_of_balance: 'red',
   partially_paid: 'blue', confirmed: 'blue', partially_shipped: 'blue', running: 'blue', queued: 'slate', done: 'green',
   match_exception: 'red', rejected: 'red', reversed: 'red', cancelled: 'slate', stuck: 'red', failed: 'red', dead: 'red', closed: 'slate', compensated: 'amber', compensating: 'amber',
 };

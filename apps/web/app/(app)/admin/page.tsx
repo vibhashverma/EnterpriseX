@@ -10,9 +10,9 @@ const when = (v: string) => String(v).replace('T', ' ').slice(0, 19);
 function Integrity() {
   const q = useApi<{ healthy: boolean; failing: number; checks: { id: string; name: string; ok: boolean; count: number; sample: unknown[] }[] }>(['admin', 'integrity'], '/admin/integrity');
   return (
-    <Card title="Integrity checks (cross-module invariants)" actions={q.data && <StatusBadge status={q.data.healthy ? 'posted' : 'failed'} />}>
+    <Card title="Integrity checks (cross-module invariants)" actions={q.data && <StatusBadge status={q.data.healthy ? 'passed' : 'failed'} />}>
       <p className="mb-2 text-xs text-slate-500">Read-only. Any failing check is critical: ledger balance, stock vs GL, AP/AR subledgers, GRNI, duplicate invoices, document quantities, journals per document, stuck workflows, stock valuation.</p>
-      <QueryView q={q}>{(d) => <DataTable caption="Integrity checks" rows={d.checks.map((c) => ({ ...c, id: c.id }))} cols={[{ key: 'id', header: 'Check' }, { key: 'name', header: 'Invariant' }, { key: 'ok', header: 'Result', render: (c) => <StatusBadge status={c.ok ? 'posted' : 'failed'} /> }, { key: 'count', header: 'Violations', numeric: true }]} />}</QueryView>
+      <QueryView q={q}>{(d) => <DataTable caption="Integrity checks" rows={d.checks.map((c) => ({ ...c, id: c.id }))} cols={[{ key: 'id', header: 'Check' }, { key: 'name', header: 'Invariant' }, { key: 'ok', header: 'Result', render: (c) => <StatusBadge status={c.ok ? 'passed' : 'failed'} /> }, { key: 'count', header: 'Violations', numeric: true }]} />}</QueryView>
     </Card>
   );
 }

@@ -78,7 +78,7 @@ function Ledger() {
 
 function TrialBalance() {
   const q = useApi<{ data: { code: string; name: string; type: string; debit: string; credit: string; balance: string }[]; totals: { debit: string; credit: string; balanced: boolean } }>(['tb'], '/finance/trial-balance');
-  return <Card title="Trial balance" actions={q.data && <StatusBadge status={q.data.totals.balanced ? 'posted' : 'failed'} />}><QueryView q={q}>{(d) => <>
+  return <Card title="Trial balance" actions={q.data && <StatusBadge status={q.data.totals.balanced ? 'balanced' : 'out_of_balance'} />}><QueryView q={q}>{(d) => <>
     <DataTable caption="Trial balance" rows={d.data.filter((r) => Number(r.debit) || Number(r.credit)).map((r) => ({ ...r, id: r.code }))} cols={[{ key: 'code', header: 'Account' }, { key: 'name', header: 'Name' }, { key: 'debit', header: 'Debit', numeric: true, render: (r) => fmtMoney(r.debit) }, { key: 'credit', header: 'Credit', numeric: true, render: (r) => fmtMoney(r.credit) }, { key: 'balance', header: 'Balance', numeric: true, render: (r) => fmtMoney(r.balance) }]} />
     <p className="mt-2 text-right text-sm font-semibold">Total debits {fmtMoney(d.totals.debit)} · Total credits {fmtMoney(d.totals.credit)} — {d.totals.balanced ? 'balanced' : 'OUT OF BALANCE'}</p></>}</QueryView></Card>;
 }
@@ -130,7 +130,7 @@ function Reconciliation() {
   const label: Record<string, string> = { accounts_payable: 'Accounts payable', accounts_receivable: 'Accounts receivable', inventory: 'Inventory' };
   return (
     <div className="space-y-4">
-      <Card title="Subledger ↔ general ledger"><QueryView q={sub}>{(d) => <DataTable caption="Subledger reconciliation" rows={Object.entries(d).map(([k, v]) => ({ id: k, k, ...v }))} cols={[{ key: 'k', header: 'Control account', render: (r) => label[r.k] ?? r.k }, { key: 'subledger', header: 'Subledger', numeric: true, render: (r) => fmtMoney(r.subledger) }, { key: 'gl', header: 'General ledger', numeric: true, render: (r) => fmtMoney(r.gl) }, { key: 'difference', header: 'Difference', numeric: true, render: (r) => fmtMoney(r.difference) }, { key: 'r', header: 'Status', render: (r) => <StatusBadge status={r.reconciled ? 'posted' : 'failed'} /> }]} />}</QueryView></Card>
+      <Card title="Subledger ↔ general ledger"><QueryView q={sub}>{(d) => <DataTable caption="Subledger reconciliation" rows={Object.entries(d).map(([k, v]) => ({ id: k, k, ...v }))} cols={[{ key: 'k', header: 'Control account', render: (r) => label[r.k] ?? r.k }, { key: 'subledger', header: 'Subledger', numeric: true, render: (r) => fmtMoney(r.subledger) }, { key: 'gl', header: 'General ledger', numeric: true, render: (r) => fmtMoney(r.gl) }, { key: 'difference', header: 'Difference', numeric: true, render: (r) => fmtMoney(r.difference) }, { key: 'r', header: 'Status', render: (r) => <StatusBadge status={r.reconciled ? 'reconciled' : 'failed'} /> }]} />}</QueryView></Card>
       <Card title="Bank statement import" actions={<Button onClick={() => run.mutate()} busy={run.isPending} variant="secondary">Run reconciliation</Button>}>
         <Field label="Statement CSV (date,amount,reference) — synthetic data only" hint="Payments appear with negative amounts; reference should contain the payment number, e.g. VP-000001.">{(p) => <textarea {...p} className="h-28 w-full rounded-md border border-slate-300 p-2 font-mono text-xs" value={csv} onChange={(e) => setCsv(e.target.value)} />}</Field>
         <Button className="mt-2" onClick={() => imp.mutate(csv)} busy={imp.isPending}>Import statement</Button>

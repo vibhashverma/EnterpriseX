@@ -14,3 +14,6 @@ apps/web/e2e-results.json
 apps/web/test-results/
 apps/web/.next/
 apps/web/playwright-report/
+reports/project-explanation/_build.html
+apps/web/test-results/
+apps/web/playwright-report/
