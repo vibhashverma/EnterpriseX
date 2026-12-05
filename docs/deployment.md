@@ -22,7 +22,7 @@ DEMO_PASSWORD=... python deploy/azure/verify.py <dns-name>    # external checks;
 # on the VM, in /opt/enterprisex:
 bash deploy/azure/backup-and-verify.sh                        # dump + restore proof
 ```
-The generated demo password is in `/opt/enterprisex/.env` on the VM.
+The generated demo password is in `/opt/enterprisex/.env` on the VM. To publish one account with its own password, set `PUBLIC_DEMO_PASSWORD` there and run `bash deploy/azure/set-public-account.sh` (applies to `proc@acme.test`).
 
 ## Environments
 | | local | staging | production-like |

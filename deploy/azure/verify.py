@@ -79,7 +79,8 @@ code, _, _ = call("/api/v1/auth/login", body={"email": "proc@acme.test", "passwo
 check("the public repository password is rejected", code == 401, str(code))
 tok = {}
 for who in ("proc", "warehouse", "finance", "manager", "admin"):
-    code, b, hdr = call("/api/v1/auth/login", body={"email": f"{who}@acme.test", "password": PW})
+    pw = os.environ.get("PUBLIC_PASSWORD", PW) if who == "proc" else PW    # proc@ may be the published account
+    code, b, hdr = call("/api/v1/auth/login", body={"email": f"{who}@acme.test", "password": pw})
     tok[who] = b.get("accessToken") if code == 200 else None
     if who == "proc":
         cookie = hdr.get("set-cookie", "")

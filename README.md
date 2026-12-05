@@ -4,7 +4,14 @@ A modular ERP built for the "Project 08" assessment: purchasing, vendors, goods 
 
 > **Read [reports/final-assessment/FINAL_PROJECT_REPORT.md](reports/final-assessment/FINAL_PROJECT_REPORT.md) first.** It states, per assessment, what is verified, what is mocked and what is incomplete (the CI dependency audit fails, no alerting, no Redis).
 
-**Live demo (synthetic data):** https://enterprisex-od1ha.centralindia.cloudapp.azure.com. The password is not published.
+## Live demo
+**https://enterprisex-od1ha.centralindia.cloudapp.azure.com**
+
+| Email | Password | Role |
+|---|---|---|
+| `proc@acme.test` | `Visitor-Demo-2026!` | Procurement Officer (Head Office, Operations) |
+
+Shared public account with synthetic data only: do not enter anything real. It cannot approve, pay, post to the ledger or administer; the other accounts are private. Five wrong passwords lock it for 15 minutes. The server may be switched off at any time.
 
 ## Architecture
 ```

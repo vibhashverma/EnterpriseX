@@ -43,4 +43,9 @@ docker compose run --rm -e DEMO_PASSWORD="$DEMO_PASSWORD" \
 
 echo "== start everything"
 docker compose up -d --remove-orphans
+if [ -n "${PUBLIC_DEMO_PASSWORD:-}" ]; then
+  echo "== published demo account"
+  docker compose up -d --wait api
+  bash deploy/azure/set-public-account.sh
+fi
 docker compose ps

@@ -1,6 +1,6 @@
 # Assessment 14: ERP deployment
 
-**Status: deployed and verified, with gaps listed below.** Live (synthetic data): https://enterprisex-od1ha.centralindia.cloudapp.azure.com · one Azure VM (Central India, Standard_B2als_v2, Ubuntu 24.04), Docker Compose, Caddy with a Let's Encrypt certificate. Checked on 2026-12-05/06; the VM may since have been stopped or deleted. The demo password is not in the repository.
+**Status: deployed and verified, with gaps listed below.** Live (synthetic data): https://enterprisex-od1ha.centralindia.cloudapp.azure.com · one Azure VM (Central India, Standard_B2als_v2, Ubuntu 24.04), Docker Compose, Caddy with a Let's Encrypt certificate. Checked on 2026-12-05/06; the VM may since have been stopped or deleted. One account is public (`proc@acme.test` / `Visitor-Demo-2026!`, procurement officer); the password of the others is not in the repository.
 
 | Requirement | State | Evidence |
 |---|---|---|

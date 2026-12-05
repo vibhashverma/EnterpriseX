@@ -73,7 +73,7 @@ Details: `README.md`, `docs/development.md`. Verified by hand (components starte
 ## 11. Docker instructions
 `docker compose up -d --build` with `POSTGRES_PASSWORD`, `JWT_ACCESS_SECRET`, `SERVICE_TOKEN`, `WEBHOOK_SECRET`, `ANALYTICS_RO_PASSWORD` set. The Azure procedure (secrets, read-only role, demo data) is automated in `deploy/azure/`; see `docs/deployment.md`.
 
-## 12. Demo accounts (synthetic; local password `Demo#Pass123`; the live deployment uses a different, generated one)
+## 12. Demo accounts (synthetic; local password `Demo#Pass123`; on the live deployment only `proc@acme.test` / `Visitor-Demo-2026!` is public; the other accounts use a private generated password)
 `proc@`, `warehouse@`, `sales@`, `finance@`, `manager@` (limit 10,000), `director@` (limit 1,000,000), `admin@` `acme.test`.
 
 ## 13. URLs
