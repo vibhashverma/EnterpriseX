@@ -1,0 +1,16 @@
+#cloud-config
+# First boot of the Azure VM: Docker + Compose, a swap file (the Next.js build needs headroom on 4 GB), automatic security updates.
+package_update: true
+packages:
+  - docker.io
+  - docker-compose-v2
+  - docker-buildx
+  - unattended-upgrades
+swap:
+  filename: /swapfile
+  size: 4294967296
+runcmd:
+  - systemctl enable --now docker
+  - usermod -aG docker erpadmin
+  - mkdir -p /opt/enterprisex /opt/enterprisex-backups
+  - chown erpadmin:erpadmin /opt/enterprisex /opt/enterprisex-backups

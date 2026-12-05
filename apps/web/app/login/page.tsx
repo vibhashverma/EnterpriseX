@@ -5,7 +5,8 @@ import { useAuth } from '@/lib/auth';
 import { errorMessage } from '@/lib/api';
 import { loginSchema } from '@/lib/schemas';
 import { Button, Field, TextInput } from '@/components/ui';
-
+// Baked in at build time. Deployments set NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS=false so no credential hint is ever shown publicly.
+const SHOW_DEMO_HINT = process.env.NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS !== 'false';
 
 export default function LoginPage() {
   const { login, status } = useAuth(); const router = useRouter();
@@ -31,9 +32,11 @@ export default function LoginPage() {
         <Field label="Password" error={errors.password}>{(p) => <TextInput {...p} name="password" type="password" autoComplete="current-password" />}</Field>
         <Button type="submit" busy={busy} className="w-full">Sign in</Button>
       </form>
-      <details className="mt-4 text-xs text-slate-600"><summary className="cursor-pointer">Demo accounts (password <code>Demo#Pass123</code>)</summary>
-        <ul className="mt-2 list-disc pl-5"><li>proc@acme.test — Procurement</li><li>warehouse@acme.test — Warehouse</li><li>sales@acme.test — Sales</li><li>finance@acme.test — Finance</li><li>manager@acme.test — Dept manager (limit 10,000)</li><li>director@acme.test — Director (limit 1,000,000)</li><li>admin@acme.test — Administrator</li></ul>
-      </details>
+      {SHOW_DEMO_HINT && (
+        <details className="mt-4 text-xs text-slate-600"><summary className="cursor-pointer">Demo accounts (password <code>Demo#Pass123</code>)</summary>
+          <ul className="mt-2 list-disc pl-5"><li>proc@acme.test — Procurement</li><li>warehouse@acme.test — Warehouse</li><li>sales@acme.test — Sales</li><li>finance@acme.test — Finance</li><li>manager@acme.test — Dept manager (limit 10,000)</li><li>director@acme.test — Director (limit 1,000,000)</li><li>admin@acme.test — Administrator</li></ul>
+        </details>
+      )}
     </main>
   );
 }

@@ -12,7 +12,8 @@ export function verifyPassword(pw: string, stored: string): boolean {
   return h.length === want.length && timingSafeEqual(h, want);
 }
 
-export const DEMO_PASSWORD = 'Demo#Pass123';   // synthetic demo credential only
+// Synthetic demo credential. The default is public (it is in the repository), so any reachable deployment must set DEMO_PASSWORD.
+export const DEMO_PASSWORD = process.env.DEMO_PASSWORD || 'Demo#Pass123';
 
 export const PERMISSIONS: Record<string, string[]> = {
   procurement_officer: ['procurement:read', 'procurement:write', 'inventory:read', 'reporting:read'],
