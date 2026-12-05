@@ -1,0 +1,31 @@
+=== backup + restore validation (live database)
+NOTICE:  database "restore_check" does not exist, skipping
+backup 2026-12-05T21:51:32+00:00  file=/opt/enterprisex-backups/enterprisex-2026-12-05-215129.dump  bytes=200018
+tb=298592.9047/298592.9047
+stock=9758.0953
+journal_md5=cdb9bb21ac77b6ea0ed7e0dfc1211ffb
+RESULT identical-after-restore: true
+=== schedule
+30 21 * * * cd /opt/enterprisex && bash deploy/azure/backup-and-verify.sh >> /opt/enterprisex-backups/backup.log 2>&1 # enterprisex
+*/5 * * * * bash /opt/enterprisex/deploy/azure/health-check.sh >> /opt/enterprisex-backups/health.log 2>&1 # enterprisex
+=== health check once
+2026-12-05T21:51:32+00:00 OK erp_workflows_stuck 0 erp_workflows_active 0 erp_jobs_dead 0 erp_outbox_pending 0 erp_outbox_lag_seconds 0 erp_invoice_match_exceptions 1 
+=== graceful shutdown (SIGTERM)
+{"level":"info","msg":"request","requestId":"ad83ee37-5056-421f-9b25-59b1ac13c01c","method":"GET","path":"/health","status":200,"ms":0}
+{"level":"info","msg":"request","requestId":"1ae26efd-75c9-4572-92c3-d1cb588c902a","method":"GET","path":"/health","status":200,"ms":1}
+{"level":"info","msg":"request","requestId":"89697fb9-368b-43b4-95db-47a87d79d6c0","method":"GET","path":"/metrics","status":200,"ms":9}
+{"level":"info","msg":"shutdown","sig":"SIGTERM"}
+/enterprisex-api-1 exit=0 oom=false
+/enterprisex-worker-1 exit=0 oom=false
+=== non-root
+api: node
+worker: node
+web: node
+finance-service: erp
+=== analytics role cannot write or read users
+ERROR:  permission denied for table accounts
+ERROR:  permission denied for table users
+=== log errors since start
+0
+/dev/root        61G  9.8G   52G  16% /
+Mem:           3.8Gi       905Mi       268Mi        43Mi       3.0Gi       2.9Gi

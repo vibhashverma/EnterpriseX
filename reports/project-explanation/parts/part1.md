@@ -29,7 +29,7 @@
 - Spend is controlled: approval limits with escalation, no self-approval, segregation of duties (whoever creates a vendor, PO or invoice cannot pay it).
 - Failures are recoverable: failed or half-finished multi-step processes are compensated with reversing documents or parked for a human, never left undefined.
 
-**Honest status.** The core product is implemented and verified end to end (see §22). The infrastructure side is only partly verified: Docker, GitHub Actions and cloud deployment were **never executed** here (no Docker, no GitHub remote, no cloud account), and Redis/BullMQ were not available (a Postgres-backed queue is used). All third-party integrations are mocks or sandboxes.
+**Honest status.** The core product is implemented and verified end to end (see §22). It is deployed on one Azure VM with Docker Compose and HTTPS. Incomplete: the GitHub Actions run failed at the dependency audit, deployment is manual without alerting or off-site backups, and Redis/BullMQ are not used (a Postgres-backed queue is). All third-party integrations are mocks or sandboxes.
 
 # 3. Requirements
 
@@ -151,9 +151,9 @@ EnterpriseX is a **modular monolith with one PostgreSQL database**, plus a separ
 | Caching and jobs | Postgres job queue and outbox | **Redis/BullMQ not used** | <span class="tag n">Not executed</span> (substitution documented) |
 | Authentication | JWT (HS256) + rotating hashed refresh token, RBAC + scopes | own implementation, no auth library | <span class="tag v">Verified</span> |
 | Testing | Vitest, Supertest, Testing Library, pytest, HTTPX, Playwright | | <span class="tag v">Verified</span> |
-| DevOps | Git, Docker, Compose, GitHub Actions | Docker and Actions **never run** | <span class="tag n">Not executed</span> |
+| DevOps | Git, Docker, Compose, GitHub Actions | Compose verified on Azure; Actions ran once and **failed** at the dependency audit | <span class="tag v">Verified</span> (CI partial) |
 | API docs | OpenAPI 3, Swagger UI (`/api/docs`), Postman | generated from routes | <span class="tag v">Verified</span> |
-| Hosting | Caddy reverse proxy (HTTPS) on a VM | prepared only | <span class="tag n">Not executed</span> |
+| Hosting | Azure VM, Caddy reverse proxy (HTTPS) | single VM, synthetic data | <span class="tag v">Verified</span> |
 
 **Substitutions to flag for evaluator approval** (handbook §13): a Postgres-backed queue instead of Redis/BullMQ; raw SQL instead of an ORM (a justified choice, not a substitution: "ORM/query layer selected and justified"). Reason for the queue: Redis was not installed and the port it normally uses belongs to another project on the machine. A Postgres queue gives the properties required (retry, backoff, dead-letter, idempotent handlers), but **no Redis caching was implemented**.
 

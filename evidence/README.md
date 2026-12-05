@@ -13,12 +13,12 @@ No file here is hand-written test output or a mock-up. Anything that could **not
 | [assessment-06-reporting](assessment-06-reporting/) | 06 FastAPI business reporting | Completed and verified (demo-scale data) |
 | [assessment-07-workflow](assessment-07-workflow/) | 07 Cross-module workflow engine | Completed and verified |
 | [assessment-08-integrations](assessment-08-integrations/) | 08 ERP integrations | Implemented and verified against **mock/sandbox** adapters |
-| [assessment-09-infrastructure](assessment-09-infrastructure/) | 09 Docker ERP infrastructure | **Partially completed**: local run verified; Docker files prepared, never run |
-| [assessment-10-governance](assessment-10-governance/) | 10 Git and domain governance | Partially completed: migration governance verified; branch protection not applied (no remote) |
-| [assessment-11-ci-cd](assessment-11-ci-cd/) | 11 ERP CI/CD | **Prepared, not executed** (no GitHub remote) |
+| [assessment-09-infrastructure](assessment-09-infrastructure/) | 09 Docker ERP infrastructure | Completed and verified on one Azure VM (no Redis) |
+| [assessment-10-governance](assessment-10-governance/) | 10 Git and domain governance | Partially completed: migration governance verified; branch protection not applied |
+| [assessment-11-ci-cd](assessment-11-ci-cd/) | 11 ERP CI/CD | **Partially completed**: ran once, failed at the dependency audit |
 | [assessment-12-e2e](assessment-12-e2e/) | 12 End-to-end testing | Completed and verified |
 | [assessment-13-api-docs](assessment-13-api-docs/) | 13 API documentation | Completed and verified |
-| [assessment-14-deployment](assessment-14-deployment/) | 14 ERP deployment | **Partially completed**: backup/restore verified; **not deployed** |
+| [assessment-14-deployment](assessment-14-deployment/) | 14 ERP deployment | Deployed to Azure and verified; no alerting, backups on the same disk, manual deploy |
 | [assessment-15-incidents](assessment-15-incidents/) | 15 Incident simulation | Completed (simulated incidents, real tooling) |
 | [capstone](capstone/) | Purchase-to-pay capstone | Completed and verified |
 | [screenshots](screenshots/) | UI evidence | 26 genuine screenshots captured by the E2E run |

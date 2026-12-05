@@ -16,3 +16,4 @@
 - **D-15 Analytics scope.** Only branch-wide (or organization-wide) scopes see consolidated analytics and ledger reports; department/warehouse-limited users get empty aggregates. Trade-off: safer than leaking branch data to a narrower role.
 - **D-16 Ports.** 3310/4310/8311/5442 chosen after verifying the owning process of every listener; other projects on the machine use 3100/4100/8100 etc.
 - **D-17 Requisitions reuse the approvals engine** (same limit, scope, self-approval and creator checks); conversion creates a draft PO that follows its own approval.
+- **D-18 Azure deployment: one VM with Docker Compose.** Smallest option that runs the whole stack with a private database and fits a student subscription; Caddy obtains the certificate for the free Azure DNS name. Trade-off: single point of failure, self-managed PostgreSQL, backups on the same disk.

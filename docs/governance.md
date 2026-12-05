@@ -6,8 +6,8 @@
 | Reviewed schema changes | PR template "Schema change" section; `database/migrations/` owned by platform + finance | Present |
 | Reviewed posting-rule changes | PR template "Posting-rule change" section; `docs/api/STATE_MACHINES_AND_POSTING.md` regenerated and drift-tested | Present |
 | Migration sequencing | `scripts/check-migrations.sh` (append-only, contiguous) + runner checks checksums and gaps | **Verified locally**: clean tree passes; edited, renumbered and gap cases fail (see evidence/assessment-10-governance) |
-| Release tags | `.github/workflows/release.yml` requires `vX.Y.Z` on a commit already on `main` | Prepared, **not executed** (no remote) |
-| Protected branches | Recommended settings below | **Not applied**: needs a GitHub repository |
+| Release tags | `.github/workflows/release.yml` requires `vX.Y.Z` on a commit already on `main` | Prepared, **not executed** (no tag pushed) |
+| Protected branches | Recommended settings below | **Not applied** on the GitHub repository |
 
 ## Recommended branch protection for `main` (apply in GitHub → Settings → Branches)
 - Require a pull request with **1+ approving review**, and **code-owner review** (CODEOWNERS)

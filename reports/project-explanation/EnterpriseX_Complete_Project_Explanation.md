@@ -6,8 +6,8 @@
 <p class="cover-desc">A modular ERP connecting purchasing, vendors, goods receipt, stock ledger, sales, invoicing, payments, approvals, double-entry finance, reconciliation, reporting and audit. Complete project explanation, with evidence labels.</p>
 <table class="cover-table">
 <tr><th>Technologies</th><td>Next.js (App Router) · React · TypeScript · Tailwind · TanStack Query · Zod · Node.js · Express · FastAPI · Pydantic · PostgreSQL · Playwright · Vitest · pytest</td></tr>
-<tr><th>Completion date</th><td>2026-11-29</td></tr>
-<tr><th>Size</th><td>88 API routes · 10 migrations · 204 automated tests · 17 commits at build time (local repository)</td></tr>
+<tr><th>Completion date</th><td>2026-12-06</td></tr>
+<tr><th>Size</th><td>88 API routes · 10 migrations · 204 automated tests · 20 commits at build time (local repository)</td></tr>
 <tr><th>Data</th><td>100% synthetic. No real payments, banking or tax compliance.</td></tr>
 </table>
 <p class="legend"><b>Evidence labels used throughout:</b> <span class="tag v">Verified</span> executed here and backed by a file in <code>evidence/</code> · <span class="tag m">Sandbox/Mock</span> works against a mock or sandbox only · <span class="tag n">Not executed</span> written or planned but never run in this environment.</p>
@@ -29,7 +29,7 @@
 - Spend is controlled: approval limits with escalation, no self-approval, segregation of duties (whoever creates a vendor, PO or invoice cannot pay it).
 - Failures are recoverable: failed or half-finished multi-step processes are compensated with reversing documents or parked for a human, never left undefined.
 
-**Honest status.** The core product is implemented and verified end to end (see §22). The infrastructure side is only partly verified: Docker, GitHub Actions and cloud deployment were **never executed** here (no Docker, no GitHub remote, no cloud account), and Redis/BullMQ were not available (a Postgres-backed queue is used). All third-party integrations are mocks or sandboxes.
+**Honest status.** The core product is implemented and verified end to end (see §22). It is deployed on one Azure VM with Docker Compose and HTTPS. Incomplete: the GitHub Actions run failed at the dependency audit, deployment is manual without alerting or off-site backups, and Redis/BullMQ are not used (a Postgres-backed queue is). All third-party integrations are mocks or sandboxes.
 
 # 3. Requirements
 
@@ -151,9 +151,9 @@ EnterpriseX is a **modular monolith with one PostgreSQL database**, plus a separ
 | Caching and jobs | Postgres job queue and outbox | **Redis/BullMQ not used** | <span class="tag n">Not executed</span> (substitution documented) |
 | Authentication | JWT (HS256) + rotating hashed refresh token, RBAC + scopes | own implementation, no auth library | <span class="tag v">Verified</span> |
 | Testing | Vitest, Supertest, Testing Library, pytest, HTTPX, Playwright | | <span class="tag v">Verified</span> |
-| DevOps | Git, Docker, Compose, GitHub Actions | Docker and Actions **never run** | <span class="tag n">Not executed</span> |
+| DevOps | Git, Docker, Compose, GitHub Actions | Compose verified on Azure; Actions ran once and **failed** at the dependency audit | <span class="tag v">Verified</span> (CI partial) |
 | API docs | OpenAPI 3, Swagger UI (`/api/docs`), Postman | generated from routes | <span class="tag v">Verified</span> |
-| Hosting | Caddy reverse proxy (HTTPS) on a VM | prepared only | <span class="tag n">Not executed</span> |
+| Hosting | Azure VM, Caddy reverse proxy (HTTPS) | single VM, synthetic data | <span class="tag v">Verified</span> |
 
 **Substitutions to flag for evaluator approval** (handbook §13): a Postgres-backed queue instead of Redis/BullMQ; raw SQL instead of an ORM (a justified choice, not a substitution: "ORM/query layer selected and justified"). Reason for the queue: Redis was not installed and the port it normally uses belongs to another project on the machine. A Postgres queue gives the properties required (retry, backoff, dead-letter, idempotent handlers), but **no Redis caching was implemented**.
 
@@ -576,7 +576,7 @@ All numbers below are parsed from the real result files in `evidence/` when this
 - **Failure paths and invariants:** every capstone scenario ends with trial-balance, stock-vs-GL, AP/AR subledger, GRNI and workflow checks.
 - **Regression tests for defects found by testing** (§25) and for every simulated incident (§24).
 
-**Executed results are in the evidence files; nothing here is fabricated.** Not covered: load/performance testing at production volume, CI execution, automated accessibility (axe), cross-browser, real third-party integrations.
+**Executed results are in the evidence files; nothing here is fabricated.** Not covered: load/performance testing at production volume, end-to-end tests in CI, automated accessibility (axe), cross-browser, real third-party integrations.
 
 # 19. Docker & Local Setup
 
@@ -590,29 +590,31 @@ cd apps\web; npm run build; npm start            # UI :3310
 ```
 Step-by-step commands, environment variables and the demo accounts are in `docs/development.md`. Health probes use `127.0.0.1` (not `localhost`, which can resolve to IPv6). The start script refuses to start if a port is taken: on the authoring machine ports 3100, 4100 and 8100 belong to other projects (a real incident, §25), so EnterpriseX uses 3310, 4310, 8311 and 5442.
 
-## 19.2 Docker Compose <span class="tag n">Not executed</span>
-Dockerfiles (api/worker, finance-service, web; non-root, health checks) and `docker-compose.yml` (health-gated startup, private `internal` network, persistent volumes, only the proxy publishes ports, a separate one-shot `migrate` service) were written and YAML-validated, but **Docker is not installed on the authoring machine, so nothing was built or started**. Expect defects until it is run. `docker compose up -d --build` is the intended command.
+## 19.2 Docker Compose <span class="tag v">Verified</span> on the Azure VM
+Dockerfiles (api/worker, finance-service, web; non-root, health checks) and `docker-compose.yml` (health-gated startup, private `internal` network, persistent volumes, only the proxy publishes ports, a separate one-shot `migrate` service) run on the deployment VM. Docker is not installed on the authoring PC. Running them exposed two defects, both fixed: the API listened on loopback only, and three services built the same image in parallel.
 
 # 20. Git & CI/CD
 
-**Git** <span class="tag v">Verified</span> (local): 17 commits with imperative, scoped messages; `scripts/check-migrations.sh` proves migrations are append-only and contiguous (an edited migration, a renumbered one and a gap all fail; an appended one passes). The runtime migration runner also rejects checksum changes.
+**Git** <span class="tag v">Verified</span>: 20 commits with imperative, scoped messages, hosted at https://github.com/vibhashverma/EnterpriseX; `scripts/check-migrations.sh` proves migrations are append-only and contiguous (an edited migration, a renumbered one and a gap all fail; an appended one passes). The runtime migration runner also rejects checksum changes.
 
-**Governance files** (written, not applied): `.github/CODEOWNERS` per domain, PR template with schema-change and posting-rule sections, review checklist, recommended branch protection (`docs/governance.md`). There is **no GitHub remote**, so protected branches, code-owner enforcement and release tags were never exercised.
+**Governance files**: `.github/CODEOWNERS` per domain, PR template with schema-change and posting-rule sections, review checklist, recommended branch protection (`docs/governance.md`). Branch protection and release tags were **not applied**.
 
-**CI/CD** <span class="tag n">Not executed</span>: `.github/workflows/ci.yml` (path-filtered, dependency-ordered jobs: `changes` → `migrations` → `api` and `finance-service` → `security` → `docker` → `deploy-staging`) and `release.yml` (tag on `main`, approval-gated `production`, backup → migrate → rollout → smoke) parse as valid YAML (this caught a real syntax error), and every command inside them was run locally. They have **never run**; there is no CI evidence, Playwright is not in the pipeline, and the deploy scripts are untested.
+**CI/CD** <span class="tag n">Partially completed</span>: `ci.yml` ran once on GitHub (commit bec866f): `changes`, `migrations`, `api`, `finance-service` and `docker` passed; `security` **failed** at the Node dependency audit, so the run failed; `deploy-staging` was skipped. `release.yml` never ran and Playwright is not in the pipeline.
 
 # 21. Deployment
 
+Live with synthetic data at https://enterprisex-od1ha.centralindia.cloudapp.azure.com (one Azure VM; checked 2026-12-05/06, and it may since have been stopped).
+
 | Item | Status |
 |---|---|
-| Live application, API base URL, domain/DNS, HTTPS | <span class="tag n">Not executed</span>: **nothing is deployed** (no VM, domain or credentials) |
-| Reverse proxy with automatic HTTPS (Caddy), private networking, secrets per environment | prepared only (`deploy/`, `docker-compose.yml`) |
-| Backups and **restore validation** | <span class="tag v">Verified</span>: `scripts/backup-restore-validate.ps1` dumps a database, restores it to a scratch database and proves equality (row counts of every table, trial balance, stock value, an order-independent journal checksum); a truncated dump is rejected |
-| Controlled migrations (backup first, separate step, backward compatible) | procedure and scripts written; the runner is verified locally; the pipeline is not run |
-| Monitoring | `/health`, `/ready`, `/metrics`, `/api/v1/admin/integrity`, JSON logs: endpoints verified; no hosted monitoring |
-| Post-deploy checks | `scripts/smoke.sh` written, never run against a real URL |
+| Application, API, DNS name, HTTPS (Let's Encrypt via Caddy) | <span class="tag v">Verified</span> from outside, including a purchase-to-pay write path and 12 integrity checks |
+| Private database and services, generated secrets | <span class="tag v">Verified</span>: internal ports closed, `/metrics` blocked, repository demo password rejected |
+| Backups and **restore validation** | <span class="tag v">Verified</span> on the live database: the restored copy is identical (rows per table, trial balance, stock value, journal checksum). Backups stay on the VM disk |
+| Reboot and shutdown | <span class="tag v">Verified</span>: stack and data return after a VM reboot; api and worker exit cleanly on SIGTERM |
+| Monitoring | health checks and a 5-minute cron health log; **no alerting or external monitoring** |
+| Release process | manual script (`deploy/azure/`), not the pipeline; no staging; rollback not rehearsed |
 
-The status table and the release procedure are in `docs/deployment.md`. **Deployment must not be presented as done.**
+The status table and procedure are in `docs/deployment.md`.
 
 # 22. Assessment Completion
 
@@ -628,18 +630,18 @@ Status vocabulary: **Completed and verified** · **Implemented but not fully ver
 | 06 | FastAPI business reporting | Scoped KPIs with definitions, EXPLAIN evidence | `assessment-06-reporting` | Completed and verified (demo-scale data) |
 | 07 | Cross-module workflow engine | Saga, outbox, compensation, recovery | `assessment-07-workflow`, `capstone` | Completed and verified (Postgres queue, not Redis) |
 | 08 | ERP integrations | documents, vendor mock + signed webhook, bank import/reconcile, CSV imports, email sandbox | `assessment-08-integrations` | **Mocked** (documents and exports real) |
-| 09 | Docker ERP infrastructure | Dockerfiles, Compose, local run, private-network design | `assessment-09-infrastructure` | **Partially completed** (Docker never run) |
-| 10 | Git and domain governance | CODEOWNERS, PR template, migration check | `assessment-10-governance` | **Partially completed** (no remote) |
-| 11 | ERP CI/CD | path-filtered pipelines, release workflow | `assessment-11-ci-cd` | **Not executed** (prepared only) |
+| 09 | Docker ERP infrastructure | Dockerfiles, Compose on Azure, private network | `assessment-09-infrastructure` | Completed and verified (one VM, no Redis) |
+| 10 | Git and domain governance | CODEOWNERS, PR template, migration check | `assessment-10-governance` | **Partially completed** (no branch protection or tags) |
+| 11 | ERP CI/CD | path-filtered pipelines, release workflow | `assessment-11-ci-cd` | **Partially completed** (run failed at dependency audit) |
 | 12 | ERP end-to-end testing | Playwright flows, concurrency, invariants | `assessment-12-e2e` | Completed and verified |
 | 13 | ERP API documentation | OpenAPI, Swagger UI, Postman, state/posting docs, drift tests | `assessment-13-api-docs` | Completed and verified |
-| 14 | ERP deployment | backup/restore validation; deployment prepared | `assessment-14-deployment` | **Partially completed** (not deployed) |
+| 14 | ERP deployment | Azure VM with HTTPS, backup/restore validation | `assessment-14-deployment` | Completed and verified (single-VM demo) |
 | 15 | ERP incident simulation | 12-check integrity monitor, 5 simulated incidents, RCA | `assessment-15-incidents` | Completed (simulated incidents) |
 | — | Capstone P2P | failure injection at every stage | `capstone` | Completed and verified |
 
 # 23. Demo Guide
 
-**Accounts** (synthetic; password `Demo#Pass123`): `proc@`, `warehouse@`, `sales@`, `finance@`, `manager@` (limit 10,000), `director@` (limit 1,000,000), `admin@` `acme.test`.
+**Accounts** (synthetic; local password `Demo#Pass123`, the live deployment uses a generated one): `proc@`, `warehouse@`, `sales@`, `finance@`, `manager@` (limit 10,000), `director@` (limit 1,000,000), `admin@` `acme.test`.
 
 **Video:** `videos/final-demo/EnterpriseX_Project_Demo.mp4`, 7 min 33 s, recorded from the real application (not a mock-up), with on-screen captions. It shows: login and validation → role-based dashboards and navigation → vendors → purchase order and requisition with approval limits and escalation → goods receipt, stock levels and the ledger → three-way match exception, corrected invoice, duplicate rejected → payment, journals with drill-down, general ledger, trial balance, chart of accounts → order-to-cash across sales, warehouse and finance → reconciliation and bank import → period close and a blocked posting → reports → document attachment → administration (integrity checks, organization, **workflow monitor with a compensated run and a stuck run resumed**, audit trail, users and limits, integrations) → Swagger UI → test results → final status.
 
@@ -674,7 +676,7 @@ Five incidents were **simulated** (defects injected into throw-away databases), 
 | Scoped authorization | module check wrongly failed for scoped users; list and detail disagreed for warehouse users | split `needModule` / `require(resource)` / `scopePredicate`; regression tests |
 | Missing role permission | the warehouse role could not open sales orders, so shipments were impossible in the UI | found by the end-to-end test; `sales:read` added |
 | Silent incidents | duplicate invoice and wrong valuation left every total green | integrity checks that compare modules (I8, I12) and tests that assert them |
-| Environment limits | no Docker, no Redis, no GitHub remote, no cloud account | documented substitutions (Postgres queue), prepared-but-unexecuted artifacts clearly labelled |
+| Environment limits | no Docker or Redis on the authoring PC | Postgres queue instead of Redis; containers built and run on the Azure VM |
 | **Port collision with other projects** | my API briefly bound 127.0.0.1:4100, a port owned by another project on the machine | stopped immediately; verified the other service unharmed; moved to 3310/4310/8311; the start script refuses on conflicts; lesson saved to memory |
 | Test infrastructure | five DB test files created databases in parallel and timed out | sequential files, longer hook timeout, advisory-locked `CREATE DATABASE` |
 | Evidence quality | first screenshots caught "Loading…" placeholders; a loose regex clicked the wrong table row | screenshots wait for loaded content; anchored locators |
@@ -684,11 +686,10 @@ Five incidents were **simulated** (defects injected into throw-away databases), 
 # 26. Limitations
 
 **Not done / not executed (stated plainly)**
-- **Docker, Docker Compose and every container artifact**: never built or run.
-- **GitHub Actions**: never run; **no CI evidence**; E2E not in the pipeline; no GitHub remote, so branch protection, CODEOWNERS enforcement and release tags were never exercised.
-- **Deployment**: nothing deployed: no live URL, DNS, HTTPS evidence or hosted monitoring.
+- **CI**: the only GitHub Actions run failed at the dependency audit; E2E is not in the pipeline; branch protection and release tags were never applied.
+- **Deployment**: one VM, deployed by hand; no alerting or external monitoring, no off-site backups, no staging, rollback not rehearsed. Demo accounting periods end in December 2026.
 - **Redis and BullMQ**: not used; a Postgres queue replaces them (no caching layer).
-- Graceful SIGTERM shutdown: implemented, not exercised on Windows. `scripts/dev-start.ps1` was not run as a single script.
+- `scripts/dev-start.ps1` was not run as a single script. The demo video predates the deployment, so its closing card says it was not deployed.
 
 **Mocked:** email (recorded, not sent), vendor API, vendor webhook sender, bank payment export. The bank statements and all master data are synthetic.
 
@@ -699,7 +700,7 @@ Five incidents were **simulated** (defects injected into throw-away databases), 
 **No real accounting or tax compliance.** Tax rules are synthetic and educational; nothing here is legal, financial or regulatory advice. Any real use needs security, privacy, legal and compliance review (handbook §13).
 
 # 27. Future Improvements
-1. Run what is prepared: build and run Compose, push to GitHub, apply branch protection and CODEOWNERS, run CI (add Playwright), deploy to a VM with HTTPS and backups.
+1. Fix the dependency advisories so CI passes, add Playwright and an automated deploy, apply branch protection, add alerting and off-site backups.
 2. Redis/BullMQ (or keep the Postgres queue) with measured trade-offs; Redis caching for dashboards.
 3. Run the application as a **non-owner** database role; alert on trigger changes; row-level security as a second line of defence.
 4. Credit notes and vendor returns, multi-currency with revaluation, fiscal-year close with retained earnings, full-text and saved filters.
@@ -712,10 +713,10 @@ Five incidents were **simulated** (defects injected into throw-away databases), 
 # 28. Interview Preparation
 
 ## 28.1 Thirty-second pitch
-"EnterpriseX is a multi-branch ERP where every business document updates stock and the double-entry ledger in one database transaction. The database itself enforces the hard rules (balanced entries, immutable posted records, no negative stock, no duplicate invoices), a saga with compensation handles multi-step purchase-to-pay, and authorization is scoped by branch, department and warehouse with approval limits and segregation of duties. I proved it with 204 tests including concurrency, failure injection and five simulated incidents. What I did **not** do is run Docker, CI or a deployment."
+"EnterpriseX is a multi-branch ERP where every business document updates stock and the double-entry ledger in one database transaction. The database itself enforces the hard rules (balanced entries, immutable posted records, no negative stock, no duplicate invoices), a saga with compensation handles multi-step purchase-to-pay, and authorization is scoped by branch, department and warehouse with approval limits and segregation of duties. I proved it with 204 tests including concurrency, failure injection and five simulated incidents. It is deployed on one Azure VM with HTTPS; the CI pipeline still fails its dependency audit."
 
 ## 28.2 Two-minute explanation
-Next.js UI → Express API (domain modules) → PostgreSQL, plus a FastAPI service for Decimal-based tax, reconciliation, deterministic reports and analytics, and a worker for the outbox and queue. Posting a receipt inserts the receipt, the stock movement (the trigger computes weighted-average value under a row lock) and the journal in one transaction; invoices are three-way matched; payments are checked for overpayment and segregation of duties. Failures in multi-step flows are compensated with reversing documents or parked as stuck for an operator. A 12-check integrity monitor and an audit trail make problems visible. Honest gaps: Docker/CI/deployment not executed, Redis replaced by a Postgres queue, integrations mocked.
+Next.js UI → Express API (domain modules) → PostgreSQL, plus a FastAPI service for Decimal-based tax, reconciliation, deterministic reports and analytics, and a worker for the outbox and queue. Posting a receipt inserts the receipt, the stock movement (the trigger computes weighted-average value under a row lock) and the journal in one transaction; invoices are three-way matched; payments are checked for overpayment and segregation of duties. Failures in multi-step flows are compensated with reversing documents or parked as stuck for an operator. A 12-check integrity monitor and an audit trail make problems visible. Honest gaps: CI fails its dependency audit, deployment is manual without alerting, Redis replaced by a Postgres queue, integrations mocked.
 
 ## 28.3 Five-minute walk: one user journey from browser to database and back
 1. **Browser:** the Procurement Officer opens *Receive goods* on an approved PO. The Next.js page validates the quantities with Zod and calls `POST /api/v1/procurement/purchase-orders/:id/receipts` with an `Idempotency-Key`; the request goes through the Next.js `/api` proxy.
@@ -740,9 +741,9 @@ Next.js UI → Express API (domain modules) → PostgreSQL, plus a FastAPI servi
 | How is stock valued? | Moving weighted average computed by a trigger under a row lock; revaluation corrects errors via a linked, value-only movement. |
 | What if the worker crashes between steps? | State is persisted; the watchdog resumes; completed steps are no-ops; nothing duplicates. |
 | How do you prevent scope leaks? | `scopePredicate` on every list, search, export and report; detail views use `require(resource)`; out-of-scope returns 404. |
-| What is *not* verified? | Docker, CI, deployment/HTTPS, Redis, real integrations, production-scale performance. |
+| What is *not* verified? | A passing CI run, automated deploy, alerting, Redis, real integrations, production-scale performance. |
 | Show a small change live. | e.g. change the approval limit in the seed, or add a field to the PO list; the drift tests will tell you to regenerate docs. |
 
 # 29. Conclusion
 
-EnterpriseX delivers the handbook's core: a working, tested ERP whose business documents keep stock, sub-ledgers and the general ledger consistent by construction, with scoped authorization, approval limits, segregation of duties, a compensating workflow engine, a Python finance/analytics service, generated and drift-tested API documentation, an integrity monitor, five analysed incidents, a real-browser end-to-end suite and a recorded demo. It is equally important what it does **not** show: the container, CI and deployment artifacts are prepared but were never executed; Redis was not used; third-party integrations are mocks. Treat those as open work, not as completed claims. Everything marked **Verified** in this document is backed by a file in `evidence/` that came from a real run.
+EnterpriseX delivers the handbook's core: a working, tested ERP whose business documents keep stock, sub-ledgers and the general ledger consistent by construction, with scoped authorization, approval limits, segregation of duties, a compensating workflow engine, a Python finance/analytics service, generated and drift-tested API documentation, an integrity monitor, five analysed incidents, a real-browser end-to-end suite and a recorded demo. It is equally important what it does **not** show: the CI pipeline does not pass yet and the deployment is a single manually managed VM; Redis was not used; third-party integrations are mocks. Treat those as open work, not as completed claims. Everything marked **Verified** in this document is backed by a file in `evidence/` that came from a real run.

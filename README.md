@@ -2,7 +2,9 @@
 
 A modular ERP built for the "Project 08" assessment: purchasing, vendors, goods receipt, stock ledger, sales, invoicing, payments, approvals, double-entry finance, reconciliation, reporting and audit. **All data is synthetic. No real payments, banking or tax compliance.**
 
-> **Read [reports/final-assessment/FINAL_PROJECT_REPORT.md](reports/final-assessment/FINAL_PROJECT_REPORT.md) first.** It states, per assessment, what is verified, what is mocked and what was **not** done (no Docker run, no CI run, no deployment, no Redis).
+> **Read [reports/final-assessment/FINAL_PROJECT_REPORT.md](reports/final-assessment/FINAL_PROJECT_REPORT.md) first.** It states, per assessment, what is verified, what is mocked and what is incomplete (the CI dependency audit fails, no alerting, no Redis).
+
+**Live demo (synthetic data):** https://enterprisex-od1ha.centralindia.cloudapp.azure.com. The password is not published.
 
 ## Architecture
 ```
@@ -14,7 +16,7 @@ Modular monolith with one database (a posting, its stock movement and its journa
 
 ## Prerequisites (versions used)
 Node 22 · npm 10 · Python 3.13 (`fastapi uvicorn pydantic psycopg2 pytest httpx`) · PostgreSQL 18 binaries · Git · (Playwright Chromium for E2E and the demo video; `imageio-ffmpeg` to convert the recording to MP4).
-Docker and Redis are **not** required for the documented local setup (they were not available when this was built).
+Docker and Redis are **not** required for the documented local setup.
 
 ## Local setup (Windows / PowerShell)
 ```powershell
@@ -47,8 +49,8 @@ powershell -File scripts\backup-restore-validate.ps1         # backup + restore 
 ## API documentation
 Swagger UI at `/api/docs` (served by the API), OpenAPI in `docs/api/openapi.json`, Postman collection in `docs/api/`. `npm -w apps/api run docs:api` regenerates them; a test fails if they drift from the routes.
 
-## Deployment (prepared, not deployed)
-`docker-compose.yml`, Dockerfiles, `deploy/` (Caddy HTTPS, environment templates), `.github/workflows/`, `docs/deployment.md`. None of it has been executed; see the status table in that document.
+## Deployment
+One Azure VM running `docker-compose.yml` behind Caddy (HTTPS), set up with `deploy/azure/`. Procedure, verified items and gaps: [docs/deployment.md](docs/deployment.md). The GitHub Actions deploy job is not used.
 
 ## Repository map
 `apps/api` Express API + worker · `apps/finance-service` FastAPI · `apps/web` Next.js · `database/migrations` · `docs/` · `evidence/` (per-assessment evidence + screenshots) · `reports/` · `videos/final-demo/` · `scripts/` · `deploy/` · `.github/`

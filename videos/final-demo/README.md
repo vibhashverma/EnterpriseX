@@ -8,7 +8,7 @@ It is slightly **shorter than the 8–15 minutes** the brief suggests.
 
 **Contents:** login and validation · role-based dashboards and navigation · vendors · purchase order and requisition with approval limits and escalation · goods receipt, stock levels, stock ledger · three-way match exception, corrected invoice, duplicate invoice rejected · payment, journals with drill-down, general ledger, trial balance, chart of accounts · order-to-cash across sales, warehouse and finance · reconciliation and bank import · period close and a blocked posting · reports · document attachment · administration (integrity checks, organization, workflow monitor with a compensated run and a stuck run resumed, audit trail, users and limits, integrations) · Swagger UI · test results · final status.
 
-**Not shown in the video:** the failure-injection tests themselves (only their effects in the workflow monitor), Docker, CI and deployment (not executed; stated on the closing card).
+**Not shown in the video:** the failure-injection tests themselves (only their effects in the workflow monitor), Docker, CI and deployment (not executed when the video was recorded, as the closing card says; the Azure deployment came later: `evidence/assessment-14-deployment/`).
 
 `test-summary.html` is the results page shown near the end; its numbers are parsed from the real result files in `evidence/`.
 

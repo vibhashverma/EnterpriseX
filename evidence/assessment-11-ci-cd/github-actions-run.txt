@@ -1,0 +1,13 @@
+GitHub Actions, workflow `ci`, push of commit bec866f to main, 2026-11-29T07:13:34Z (read from the public GitHub API)
+https://github.com/vibhashverma/EnterpriseX/actions/runs/46237008211
+
+changes            success
+migrations         success
+api                success
+finance-service    success
+docker             success   (API and finance-service images built; compose file validated)
+security           FAILURE   step "Dependency audit (Node, production deps)"; the later steps of this job did not run
+deploy-staging     skipped
+overall            FAILURE
+
+Branch protection on main: protected = false

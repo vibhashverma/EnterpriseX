@@ -1,5 +1,4 @@
-# EnterpriseX CI. NOT EXECUTED: there is no GitHub remote in the authoring environment, so this workflow has never run.
-# It was validated as YAML only. Each command mirrors one that was run locally (see evidence/).
+# EnterpriseX CI. Run history and current status: evidence/assessment-11-ci-cd/.
 name: ci
 on:
   pull_request:

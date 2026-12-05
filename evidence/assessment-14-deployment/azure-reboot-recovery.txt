@@ -1,0 +1,46 @@
+before reboot journals/POs: 20/5
+new boot id: yes
+after reboot journals/POs:  20/5
+api running starting
+finance-service running starting
+migrate exited 
+postgres running healthy
+proxy running 
+web running starting
+worker running 
+2026-12-05T21:57:55+00:00 UNHEALTHY: api running starting;finance-service running starting;web running starting; erp_workflows_stuck 0 erp_workflows_active 0 erp_jobs_dead 0 erp_outbox_pending 0 erp_outbox_lag_seconds 0 erp_invoice_match_exceptions 1 
+
+(health states above were sampled seconds after boot; the next check, below, was OK)
+2026-12-05T21:58:34+00:00 OK  (health-check.sh)
+
+--- external verification repeated after the reboot ---
+PASS  HTTPS with a publicly trusted certificate  [issuer=Let's Encrypt, expires=Mar  5 20:51:25 2027 GMT, TLSv1.3]
+PASS  plain HTTP redirects to HTTPS  [308 -> https://enterprisex-od1ha.centralindia.cloudapp.azure.com/login]
+PASS  login page served
+PASS  security headers present
+PASS  login page shows no credential hint
+PASS  port 5432 not reachable from the internet
+PASS  port 4100 not reachable from the internet
+PASS  port 8100 not reachable from the internet
+PASS  port 3310 not reachable from the internet
+PASS  /metrics blocked at the proxy
+PASS  anonymous API call is 401
+PASS  the public repository password is rejected  [401]
+PASS  refresh cookie is HttpOnly, Secure, SameSite=Strict
+PASS  deployment demo accounts can sign in
+PASS  session refresh works through the proxy
+PASS  create purchase order  [PO-000006]
+PASS  submit for approval
+PASS  manager approves
+PASS  goods receipt posts stock and journal  [50.0000]
+PASS  three-way matched vendor invoice  [VI-000006]
+PASS  duplicate invoice variant rejected
+PASS  finance pays the invoice  [VP-000004]
+PASS  document storage is writable  [201]
+PASS  trial balance balanced  [298742.9047 = 298742.9047]
+PASS  all integrity checks pass  [12 checks, failing=0]
+PASS  analytics via finance-service with the read-only DB role  [{'revenue': '6110.0000', 'cogs': '3391.9047', 'ar_outstanding': '3721.0000', 'ap_outstanding': '3730.0000', 'gross_margin_pct': '44.4860', 'cash_balance': '2436]
+PASS  deterministic balance sheet  [22c6debcac4998ae]
+PASS  API documentation served
+
+ALL CHECKS PASSED  2026-12-06T03:28:30  https://enterprisex-od1ha.centralindia.cloudapp.azure.com

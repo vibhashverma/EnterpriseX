@@ -6,17 +6,18 @@
 - [x] Evidence READMEs, RCA report, final report, README, demo video, explanation PDF
 
 ## Partially done
-- [~] A09 Docker infrastructure: local run verified; Docker files never run
-- [~] A10 governance: migration check verified; no remote (no branch protection/tags)
-- [~] A14 deployment: backup/restore verified; nothing deployed
+- [x] A09 Docker infrastructure: built and run on the Azure VM (no Redis)
+- [~] A10 governance: migration check verified; no branch protection or tags
+- [x] A14 deployment: Azure VM with HTTPS, backup/restore, reboot verified
 
-## Not executed
-- [ ] A11 CI/CD: workflows exist, never run; add Playwright to CI
-- [ ] Docker build/run, cloud deployment, HTTPS, hosted monitoring
+## Still open
+- [~] A11 CI/CD: ran once, security job failed; add Playwright and automated deploy
+- [ ] Alerting / external monitoring, off-site backups, staging, rollback rehearsal
 - [ ] Redis/BullMQ (Postgres queue used)
 
 ## Open work
-- [ ] Upgrade `next` and `zod` (npm audit advisories)
+- [ ] Upgrade `next` and `zod` (npm audit advisories; this is what fails CI)
+- [ ] Accounting periods after December 2026
 - [ ] Credit notes / vendor returns; multi-currency
 - [ ] Editable roles/scopes/organization UI
 - [ ] Order-to-cash saga; start endpoint for purchase-to-pay

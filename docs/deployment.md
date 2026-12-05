@@ -2,17 +2,27 @@
 
 | Requirement | Artifact | Status |
 |---|---|---|
-| Dockerfiles (api, worker, finance-service) | `apps/*/Dockerfile` | **Prepared, not built** (Docker not installed) |
-| Docker Compose with health-gated startup, private network, volumes | `docker-compose.yml` | **Prepared; YAML-validated only, never run** |
+| Dockerfiles (api, worker, finance-service, web) | `apps/*/Dockerfile` | **Built and running** on the Azure VM |
+| Docker Compose with health-gated startup, private network, volumes | `docker-compose.yml` | **Verified** on the Azure VM, including a reboot |
 | Local run without Docker | `scripts/dev-start.ps1`, docs/development.md | **Verified by hand**: migrations, API, finance-service and DB were started with the same commands and probed over HTTP (evidence/assessment-09-infrastructure). The `dev-start.ps1` wrapper itself was **not run** as one script. |
-| Reproducible config per environment | `.env.example`, `deploy/env/{staging,production}.env.example` | Prepared; placeholders only, no secrets committed |
-| Reverse proxy + HTTPS | `deploy/Caddyfile` (automatic certificates) | **Prepared, not deployed** (no domain or VM) |
-| Private database/Redis | Compose `internal` network, no published DB port | Prepared (not run). Redis is not used (D-03). |
-| Controlled migrations | separate `migrate` service / `deploy.sh … migrate`, backup first | Runner **verified**; deploy procedure prepared |
-| Backups + restore validation | `scripts/backup-restore-validate.ps1` | **Verified** locally: restore is identical (row counts, trial balance, stock value, journal checksum); corrupted dump rejected. Evidence: `evidence/assessment-14-deployment/` |
-| CI/CD | `.github/workflows/ci.yml`, `release.yml` | **Prepared; never executed** (no GitHub remote). Syntax validated as YAML; every command was run locally |
-| Monitoring | `/health`, `/ready`, `/metrics` (stuck workflows, dead jobs, outbox lag, match exceptions), structured JSON logs with request ids | Endpoints **verified** by tests; no external monitoring stack deployed |
-| Live URL / HTTPS evidence / DNS | — | **Not available**: no cloud VM, domain or credentials were provided |
+| Reproducible config per environment | `.env.example`, `deploy/env/{staging,production}.env.example`, `deploy/azure/setup-on-vm.sh` | Placeholders only in git; VM secrets generated on the VM. No separate staging environment |
+| Reverse proxy + HTTPS | `deploy/Caddyfile` (automatic certificates) | **Verified** on the live deployment |
+| Private database/Redis | Compose `internal` network, no published DB port | **Verified** from outside. Redis is not used (D-03) |
+| Controlled migrations | separate `migrate` service / `deploy.sh … migrate`, backup first | `migrate` service **verified**; the pipeline deploy procedure was not run |
+| Backups + restore validation | `deploy/azure/backup-and-verify.sh`, `scripts/backup-restore-validate.ps1` | **Verified** on the live database and locally. Backups stay on the VM disk |
+| CI/CD | `.github/workflows/ci.yml`, `release.yml` | **Ran once, failed** at the dependency audit ([run](https://github.com/vibhashverma/EnterpriseX/actions/runs/46237008211)); other jobs passed; no automated deploy |
+| Monitoring | `/health`, `/ready`, `/metrics`, JSON logs, `deploy/azure/health-check.sh` (cron) | Health log **verified**; no alerting or external monitoring |
+| Live URL / HTTPS evidence / DNS | https://enterprisex-od1ha.centralindia.cloudapp.azure.com (Azure DNS name) | **Verified** 2026-12-05/06: `evidence/assessment-14-deployment/` |
+
+## Azure deployment (what is actually running)
+Needs the Azure CLI, an Ubuntu 24.04 VM created with `deploy/azure/cloud-init.yaml`, a DNS name on its public IP, and ports 80/443 open (22 restricted).
+```bash
+bash deploy/azure/push-and-setup.sh <dns-name> <ssh-key>      # ships the committed code, builds, migrates, seeds, starts
+DEMO_PASSWORD=... python deploy/azure/verify.py <dns-name>    # external checks; creates one synthetic purchase order
+# on the VM, in /opt/enterprisex:
+bash deploy/azure/backup-and-verify.sh                        # dump + restore proof
+```
+The generated demo password is in `/opt/enterprisex/.env` on the VM.
 
 ## Environments
 | | local | staging | production-like |
